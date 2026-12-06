@@ -1,0 +1,55 @@
+:root {
+  --abyss-bg: #0c111a;
+  --brass-gold: #e5b769;
+  --slate-frame: #1b2434;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #162030 0%, var(--abyss-bg) 100%);
+  font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+}
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--abyss-bg);
+}
+
+#stage {
+  display: block;
+  width: min(100vw, 160vh);
+  height: min(100vh, 62.5vw);
+  max-width: 100vw;
+  max-height: 100vh;
+  cursor: none;
+  touch-action: none;
+  box-shadow: 0 22px 68px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(229, 183, 105, 0.18);
+}
+
+#stage:focus-visible {
+  outline: 2px solid var(--brass-gold);
+  outline-offset: 2px;
+}
+
+#announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

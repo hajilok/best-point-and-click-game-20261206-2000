@@ -1,4 +1,4 @@
-// Offline painted asset preloader for SALT & BRASS (room plates, character sprites, oil portraits).
+// Offline painted asset preloader for SALT & BRASS (room plates, sprites, oil portraits & gouache relics).
 // Loads local relative files strictly inside game/assets/ with zero network requests.
 
 export function loadPaintedAssets() {
@@ -7,6 +7,7 @@ export function loadPaintedAssets() {
     scenes: {},
     sprites: {},
     portraits: {},
+    relics: {},
     promise: null,
   };
 
@@ -21,6 +22,12 @@ export function loadPaintedAssets() {
     ['portraits', 'maren', './assets/portraits/maren.webp'],
     ['portraits', 'corvus', './assets/portraits/corvus.webp'],
     ['portraits', 'orla', './assets/portraits/orla.webp'],
+    ['relics', 'harbor-key', './assets/relics/harbor-key.png'],
+    ['relics', 'tide-chart', './assets/relics/tide-chart.png'],
+    ['relics', 'rosin-wax', './assets/relics/rosin-wax.png'],
+    ['relics', 'tuning-fork', './assets/relics/tuning-fork.png'],
+    ['relics', 'amber-prism', './assets/relics/amber-prism.png'],
+    ['relics', 'divers-ledger', './assets/relics/divers-ledger.png'],
   ];
 
   const loaders = manifest.map(([group, id, src]) => loadLocalImage(src).then((img) => {
@@ -48,6 +55,10 @@ export function getPortraitImage(bank, speakerId) {
   if (!bank || !bank.portraits) return null;
   const key = speakerId === 'corvus-climax' ? 'corvus' : speakerId;
   return bank.portraits[key] || null;
+}
+
+export function getRelicIllustration(bank, relicId) {
+  return bank && bank.relics ? bank.relics[relicId] || null : null;
 }
 
 export function areAssetsReady(bank) {

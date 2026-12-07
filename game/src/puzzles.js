@@ -1,5 +1,5 @@
-// Story-driven puzzle resolver, literary right-click examination, and context-aware item reactions.
-// Zero moon-logic: every action flows from narrative clues, harbor mechanics, and Tomas Vane's chart.
+// Story-driven puzzle resolver, literary right-click examination, and story-clue deductions.
+// Every solution flows from harbor physics, inked chart notes, and character testimony—zero moon-logic.
 
 import { hasRecordedDeed, recordPlayerDeed, resolveMemoryReactiveDialogue } from './npc-memory.js';
 
@@ -15,7 +15,7 @@ export function resolveStoryInteraction(ctx) {
         {
           speaker: 'MAREN VANE',
           speakerId: 'maren',
-          text: `Black tidewater still locks the sea-steps. Father’s chart marks what remains: ${missing.join(', ')}.`,
+          text: `Black tidewater still locks the sea-steps. Father’s chart names what remains: ${missing.join(', ')}.`,
         },
       ]);
       return;
@@ -36,14 +36,13 @@ export function resolveStoryInteraction(ctx) {
     return;
   }
 
-  // Room I: Low-Tide Causeway
   if (hotspot.id === 'tide-wheel') {
     if (!hasRecordedDeed(memory, 'freed_sluice_gate')) {
       recordPlayerDeed(
         memory,
         'freed_sluice_gate',
-        'Outer Sluice Drained',
-        'Wrestled the rusted tide-wheel free. Culvert water dropped and a roaring wind-draft surged into Orla’s casting hearth.',
+        'Outer Sea-Wheel Freed',
+        'Cracked the salt-seized sea-wheel on the west bollard. Culvert water dropped and gale air surged straight into Orla’s casting flue.',
       );
       worldState.sluiceDrained = true;
       playSfx('sluice-wheel');
@@ -52,8 +51,8 @@ export function resolveStoryInteraction(ctx) {
         {
           speaker: 'MAREN VANE',
           speakerId: 'maren',
-          memoryTag: 'DEED RECORDED: SLUICE DRAINED',
-          text: 'Salt-crusted iron shrieks, then yields! Water drops down the stone culvert, pulling a brisk wind-draft straight toward Orla’s foundry fire.',
+          memoryTag: 'DEED RECORDED: CRACKED SEA-WHEEL',
+          text: 'Salt-crusted iron shrieks, then gives! Water drops down the stone culvert, pulling gale wind straight toward Orla’s hearth.',
         },
       ]);
     } else {
@@ -62,7 +61,7 @@ export function resolveStoryInteraction(ctx) {
         {
           speaker: 'MAREN VANE',
           speakerId: 'maren',
-          text: 'The tide-wheel stands pinned open. Foam hisses along the stone arches while the foundry flue draws steady.',
+          text: 'The sea-wheel stands pinned open. Foam hisses along the stone arches while Orla’s casting flue draws hard.',
         },
       ]);
     }
@@ -75,7 +74,7 @@ export function resolveStoryInteraction(ctx) {
         {
           speaker: 'MAREN VANE',
           speakerId: 'maren',
-          text: 'Tomas’s brass-bound chest sits open, smelling of cedar oil and salt. Stamped inside its lid: "North Shoal · Mark III · D-Minor."',
+          text: 'Tomas’s oak chest sits unlatched, smelling of cedar oil and brine. Stamped inside its lid: "North Shoal · Mark III · D-Minor."',
         },
       ]);
       return;
@@ -85,7 +84,7 @@ export function resolveStoryInteraction(ctx) {
       {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
-        text: 'Salt-scarred oak strapped in brass, stamped with the Vane diving-bell crest. Its notched keyhole matches Father’s Brass Harbor Key.',
+        text: 'Salt-scarred oak strapped in brass, stamped with the Vane diving-bell crest. Its notched ward matches Father’s Brass Harbor Key.',
       },
     ]);
     return;
@@ -93,41 +92,40 @@ export function resolveStoryInteraction(ctx) {
 
   if (hotspot.id === 'notice-board') {
     const firstRead = !hasRecordedDeed(memory, 'read_harbor_decree');
+    const drained = hasRecordedDeed(memory, 'freed_sluice_gate');
     recordPlayerDeed(
       memory,
       'read_harbor_decree',
       'Guild Storm-Decree',
-      '1894 Salvage Guild decree nailed under crimson wax: forbids sealing the cracked fog-bell or restoring the north amber lens.',
+      '1894 Salvage Guild decree nailed under crimson wax: forbids mending the fog-bell or lighting the north amber shutter.',
     );
     playSfx('paper');
-    const drained = hasRecordedDeed(memory, 'freed_sluice_gate');
     openDialogue([
       {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
-        memoryTag: firstRead ? 'DEED RECORDED: READ GUILD DECREE' : 'CLUE REVIEWED',
-        text: 'A Salvage Guild decree under bruised red wax: "By charter of 1894, the fog-bell remains unmended and the north amber shutter unlit."',
+        memoryTag: firstRead ? 'DEED RECORDED: PEELED GUILD WAX' : 'CLUE REVIEWED',
+        text: 'A Salvage Guild decree nailed under crimson wax: "By charter of 1894, the fog-bell remains unmended and the north amber shutter unlit."',
       },
       {
         speaker: 'HARBORMASTER CORVUS',
         speakerId: 'corvus',
-        memoryTag: drained ? 'RECALLS: DECREE & SLUICE' : 'RECALLS: READ GUILD DECREE',
+        memoryTag: drained ? 'RECALLS: GUILD WAX & SEA-WHEEL' : 'RECALLS: PEELED GUILD WAX',
         text: drained
-          ? 'You’ve already read their red wax and thrown the outer sluice, Maren. Step through Orla’s arch while the foundry flue still roars.'
-          : 'I watched you peel the Guild’s red wax off that decree board, Maren. Seven winters they paid to keep the fog-bell split — bleed the outer sluice if you mean to wake Orla’s fire.',
+          ? 'You’ve already peeled their wax and cracked the sea-wheel, Maren. Step through Orla’s arch while her flue still roars.'
+          : 'Saw your nail under the Guild’s wax, Maren. Three winters back they bought every deaf ear here—mine too. Crack the sea-wheel if you mean to wake Orla’s hearth.',
       },
     ]);
     return;
   }
 
-  // Room II: Drowned Bell-Foundry
   if (hotspot.id === 'rosin-bowl') {
     if (worldState.inventory.includes('rosin-wax') || hasRecordedDeed(memory, 'sealed_bell_seam')) {
       openDialogue([
         {
           speaker: 'MAREN VANE',
           speakerId: 'maren',
-          text: 'Pine rosin and beeswax shimmer gently beside the bricks. I already have all the warm tallow the bell’s fissure requires.',
+          text: 'Pine rosin and beeswax shimmer gently in the copper dish. I already hold all the warm tallow the bell’s scar requires.',
         },
       ]);
       return;
@@ -138,7 +136,7 @@ export function resolveStoryInteraction(ctx) {
         {
           speaker: 'MAREN VANE',
           speakerId: 'maren',
-          text: 'Hard as winter amber. Until the causeway’s outer tide-wheel opens the draft culvert, Orla’s furnace won’t burn hot enough to soften rosin.',
+          text: 'Hard as winter amber. Until the causeway’s sea-wheel feeds wind beneath the stones, Orla’s hearth burns too cold to melt rosin.',
         },
       ]);
       return;
@@ -147,8 +145,8 @@ export function resolveStoryInteraction(ctx) {
     recordPlayerDeed(
       memory,
       'scooped_rosin_wax',
-      'Warm Rosin Wax Cake',
-      'With the sluice draft roaring through the hearth, the pine-rosin bowl softened into pliable amber tallow for sealing bronze cracks.',
+      'Warm Pine Rosin',
+      'With the sea-wheel draft roaring beneath the floor, the copper basin softened into pliable amber tallow for sealing bronze seams.',
     );
     playSfx('pickup');
     triggerPulse(hotspot.cx, hotspot.cy, '#f5a847');
@@ -157,13 +155,13 @@ export function resolveStoryInteraction(ctx) {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
         memoryTag: 'RELIC GAINED: WARM ROSIN WAX',
-        text: 'The roaring sluice draft softened the basin right through. I lift a pliable cake of golden Rosin Wax — warm enough to cure the bell’s hairline crack.',
+        text: 'The sea-wheel draft melted the basin straight through. I lift a warm cake of pine rosin—pliable enough to bind the bell’s hairline scar.',
       },
       {
         speaker: 'TUNER ORLA',
         speakerId: 'orla',
-        memoryTag: 'RECALLS: FREED OUTER SLUICE',
-        text: 'The flue roared the moment you threw Corvus’s sea-wheel — first honest draft since autumn! Press warm rosin into the bell’s crack before bronze forgets its pitch.',
+        memoryTag: 'RECALLS: CRACKED SEA-WHEEL',
+        text: 'Felt the bricks shiver when you freed Corvus’s wheel—first wind down my flue since October! Press warm rosin into that scar; bronze forgives a hammer, never a lie.',
       },
     ]);
     return;
@@ -176,10 +174,10 @@ export function resolveStoryInteraction(ctx) {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
         text: worldState.bellRung
-          ? 'The great harbor bell still hums with golden D-minor overtones, its repaired fissure gleaming like inlaid honey.'
+          ? 'Two tons of cathedral bronze still hum in pure D-minor, its cured scar gleaming like inlaid gold.'
           : worldState.bellSealed
-            ? 'The hairline crack cooled flush with cured rosin. Strike it with Orla’s Copper Tuning Fork to wake its true D-minor chord.'
-            : 'Oakhaven’s colossal fog-bell hangs dead on iron chains. A hairline seam splits its throat — warm rosin wax from the hearth will bind it.',
+            ? 'The hairline scar set flush with cured pine rosin. Strike it with Orla’s Copper Tuning Fork to wake its D-minor chord.'
+            : 'Oakhaven’s fog-bell hangs dead on iron chains. A bright hairline crack splits its cheek—warm rosin wax from the hearth will cure it.',
       },
     ]);
     return;
@@ -190,15 +188,14 @@ export function resolveStoryInteraction(ctx) {
     return;
   }
 
-  // Room III: Watch-Tower Lantern Loft
   if (hotspot.id === 'fresnel-lens') {
     openDialogue([
       {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
         text: worldState.prismFitted
-          ? 'The towering brass Fresnel lens pours warm amber fire through Tomas’s restored north prism.'
-          : 'A cathedral of cut crystal and brass rings. Its north shutter bay gapes empty — sized cleanly for Tomas’s Amber Signal Prism.',
+          ? 'The towering brass Fresnel cage pours warm amber fire through Tomas’s restored north prism.'
+          : 'Concentric crystal rings spinning blind in the gale. Its north bay stands hollow—cut cleanly for Tomas’s Amber Signal Prism.',
       },
     ]);
     return;
@@ -214,16 +211,16 @@ export function resolveStoryInteraction(ctx) {
     recordPlayerDeed(
       memory,
       'read_fathers_log',
-      'Tomas Vane’s Final Logbook',
-      'October 1894: "The Guild darkened the north shutter to wreck the night-fleet. I hid the signed manifests inside my brass diving-bell."',
+      'Tomas Vane’s Watch-Log',
+      'October 1894: "Corvus signed the Guild blackout warrant on page four. I took the iron shipping manifest down into my brass diving-bell."',
     );
     playSfx('paper');
     openDialogue([
       {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
-        memoryTag: firstLog ? 'DEED RECORDED: FATHER’S LOG' : 'LOGBOOK ENTRY',
-        text: 'Father’s hurried sepia hand: "Amber over North Shoal, slack water at Mark III, and the foundry bell answering below. The true manifests rest in my diving-bell."',
+        memoryTag: firstLog ? 'DEED RECORDED: TOMAS’S LOG' : 'LOGBOOK ENTRY',
+        text: 'Father’s hurried sepia hand: "Amber over North Shoal, slack water at Mark III, foundry bell answering below. Corvus’s name is on page four inside my diving-bell."',
       },
     ]);
     return;
@@ -235,20 +232,19 @@ export function resolveStoryInteraction(ctx) {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
         text: worldState.beaconAligned
-          ? 'Far beyond the black surf, three lantern-sails of the night-fleet hold clear of the reef, answering our amber beam.'
-          : 'Rain lashes the curved cupola glass. Out past the shoal, three pale riding-lights drift blind in the dark.',
+          ? 'Far past the black surf, three colliers hold safe off Oakhaven Shoal, answering our amber beam.'
+          : 'Gale rain lashes the curved storm panes. Out past the reef, three pale riding-lights drift blind in the dark.',
       },
     ]);
     return;
   }
 
-  // Room IV: Sunken Bell-Chamber
   if (hotspot.id === 'diving-bell') {
     openDialogue([
       {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
-        text: 'Father’s brass diving-bell rests dry upon barnacle-silvered granite beneath the amber shaft. Its bronze viewport was bolted from outside.',
+        text: 'Six hundredweight of riveted brass resting dry beneath the golden oculus. Its viewport clasp was bolted shut from outside.',
       },
     ]);
     return;
@@ -261,7 +257,7 @@ export function resolveStoryInteraction(ctx) {
         memory,
         'recovered_divers_ledger',
         'The Bell-Diver’s Iron Ledger',
-        'Lifted Tomas Vane’s watertight iron-bound shipping ledger from the sunken plinth, bearing every Guild seal from the 1894 blackout.',
+        'Recovered Tomas Vane’s watertight shipping manifest. Page four bears Harbormaster Corvus’s signature under crimson Guild wax.',
       );
       playSfx('pickup');
       triggerPulse(hotspot.cx, hotspot.cy, '#7ef5e2');
@@ -269,8 +265,8 @@ export function resolveStoryInteraction(ctx) {
         {
           speaker: 'MAREN VANE',
           speakerId: 'maren',
-          memoryTag: 'RELIC GAINED: BELL-DIVER’S LEDGER',
-          text: 'Watertight brass clasps yield cleanly. Every Guild signature from the 1894 night-fleet blackout survives dry inside. Corvus waits beside the diving-bell.',
+          memoryTag: 'RELIC GAINED: IRON LEDGER',
+          text: 'Watertight clasps part cleanly. Page four is dry as bone—Corvus’s signature sits right beneath the Guild’s crimson wax. He waits across the diving-bell.',
         },
       ]);
     } else {
@@ -278,7 +274,7 @@ export function resolveStoryInteraction(ctx) {
         {
           speaker: 'MAREN VANE',
           speakerId: 'maren',
-          text: 'The salt-carved plinth stands bare now that Father’s iron ledger rides safe in my satchel. Speak with Corvus to choose Oakhaven’s dawn.',
+          text: 'The carved granite plinth stands bare now that Father’s iron ledger rides in my satchel. Speak with Corvus across the diving-bell.',
         },
       ]);
     }
@@ -289,17 +285,16 @@ export function solveStoryClueDeduction(ctx) {
   const { worldState, memory, hotspot, selectedItem, callbacks } = ctx;
   const { addItem, removeItem, openDialogue, playSfx, triggerPulse } = callbacks;
 
-  // Exact story-driven solutions
   if (hotspot.id === 'salvage-lockbox' && selectedItem === 'harbor-key') {
     if (hasRecordedDeed(memory, 'opened_salvage_box')) {
-      openDialogue([{ speaker: 'MAREN VANE', speakerId: 'maren', text: 'Father’s salvage chest is already unlatched and empty.' }]);
+      openDialogue([{ speaker: 'MAREN VANE', speakerId: 'maren', text: 'Tomas’s salvage chest is already unlatched and bare.' }]);
       return;
     }
     recordPlayerDeed(
       memory,
       'opened_salvage_box',
       'Amber Signal Prism Recovered',
-      'Unlocked Tomas’s chest with his harbor key. Inside lay a cut Amber Signal Prism and a margin note: "North Shoal · Mark III."',
+      'Unlocked Tomas’s chest with his brass key. Inside lay a cut Amber Signal Prism and a margin scrap: "North Shoal · Mark III."',
     );
     worldState.lockboxOpened = true;
     addItem('amber-prism');
@@ -309,8 +304,8 @@ export function solveStoryClueDeduction(ctx) {
       {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
-        memoryTag: 'RELIC GAINED: AMBER SIGNAL PRISM',
-        text: 'Father’s notched key turns smooth as oiled clockwork! Wrapped in waxed sailcloth rests a cut Amber Signal Prism and a scrap reading: "Mark III — Slack Water."',
+        memoryTag: 'RELIC GAINED: AMBER PRISM',
+        text: 'Father’s notched key turns smooth as oiled clockwork! Wrapped in tarred sailcloth lies a cut Amber Signal Prism and a note: "Mark III — Slack Water."',
       },
     ]);
     return;
@@ -318,7 +313,7 @@ export function solveStoryClueDeduction(ctx) {
 
   if (hotspot.id === 'cracked-bell' && selectedItem === 'rosin-wax') {
     if (hasRecordedDeed(memory, 'sealed_bell_seam')) {
-      openDialogue([{ speaker: 'MAREN VANE', speakerId: 'maren', text: 'The hairline fissure is already cured flush with amber rosin.' }]);
+      openDialogue([{ speaker: 'MAREN VANE', speakerId: 'maren', text: 'The hairline scar is already cured flush with amber rosin.' }]);
       return;
     }
     removeItem('rosin-wax');
@@ -326,8 +321,8 @@ export function solveStoryClueDeduction(ctx) {
     recordPlayerDeed(
       memory,
       'sealed_bell_seam',
-      'Bell Fissure Sealed',
-      'Pressed warm pine-rosin tallow down the harbor bell’s hairline crack; it cooled into an acoustic seal.',
+      'Bell Scar Sealed',
+      'Pressed warm pine rosin down the great bell’s hairline crack; it cooled flush into an acoustic seal.',
     );
     playSfx('wax-seal');
     triggerPulse(hotspot.cx, hotspot.cy, '#ffcf6e');
@@ -336,7 +331,7 @@ export function solveStoryClueDeduction(ctx) {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
         memoryTag: 'DEED RECORDED: BELL SEALED',
-        text: 'Warm rosin hisses into the hairline crack and sets like amber glass! The bronze throat is whole again — strike it with Orla’s copper fork.',
+        text: 'Warm rosin hisses down the hairline scar and hardens like amber glass! The bronze throat is whole—strike it with Orla’s copper fork.',
       },
     ]);
     return;
@@ -349,7 +344,7 @@ export function solveStoryClueDeduction(ctx) {
         {
           speaker: 'TUNER ORLA',
           speakerId: 'orla',
-          text: 'Hear that dull iron rattle? The crack bleeds every overtone dry! Cure that seam with warm rosin wax before you strike the pitch.',
+          text: 'Hear that dead iron rattle? The crack bleeds every overtone dry! Cure that seam with warm pine rosin before striking the pitch.',
         },
       ]);
       return;
@@ -359,7 +354,7 @@ export function solveStoryClueDeduction(ctx) {
       memory,
       'rang_true_bell',
       'Harbor Bell Rang in D-Minor',
-      'Struck the cured bronze bell with Orla’s copper fork. Its golden D-minor chord shook loose the latches beneath the causeway.',
+      'Struck the cured bronze bell with Orla’s copper fork. Its golden D-minor chord shook loose the sea-gate latches beneath the causeway.',
     );
     playSfx('bell-true');
     triggerPulse(hotspot.cx, hotspot.cy, '#ffd97d');
@@ -367,8 +362,8 @@ export function solveStoryClueDeduction(ctx) {
       {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
-        memoryTag: 'SEAL BROKEN: BELL RINGS TRUE',
-        text: 'One golden D-minor chord blooms across the vault and rattles right through our boots! Deep beneath the causeway, ancient stone latches answer in unison.',
+        memoryTag: 'SEAL BROKEN: BELL RANG TRUE',
+        text: 'One cathedral D-minor chord blooms across the vault and rattles right up our shins! Deep under the causeway, ancient sea-latches answer.',
       },
     ]);
     return;
@@ -380,8 +375,8 @@ export function solveStoryClueDeduction(ctx) {
     recordPlayerDeed(
       memory,
       'fitted_amber_prism',
-      'Amber Prism Fitted in Fresnel Lamp',
-      'Locked Tomas’s cut amber prism into the watch-tower Fresnel housing, turning its pale sweep into blazing golden light.',
+      'Amber Prism Fitted',
+      'Locked Tomas’s cut amber prism into the north Fresnel shutter, restoring its blazing golden sweep.',
     );
     if (worldState.bearingMark === 3) {
       worldState.beaconAligned = true;
@@ -398,7 +393,7 @@ export function solveStoryClueDeduction(ctx) {
           speaker: 'MAREN VANE',
           speakerId: 'maren',
           memoryTag: 'SEAL BROKEN: BEACON ALIGNED',
-          text: 'The cut amber prism snaps home against Mark III — Slack Water! A blazing golden shaft plunges straight through the mist onto the Sunken Sea-Steps.',
+          text: 'The amber wedge locks home against Mark III—Slack Water! A golden shaft plunges straight through storm-mist onto the Sunken Gate.',
         },
       ]);
       return;
@@ -410,13 +405,12 @@ export function solveStoryClueDeduction(ctx) {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
         memoryTag: 'DEED RECORDED: PRISM LOCKED',
-        text: 'The cut amber prism snaps home inside the brass Fresnel cage! Warm golden shafts flare across the rain-streaked glass — now set the telegraph dial to Mark III.',
+        text: 'The cut amber prism snaps into the brass Fresnel cage! Warm golden shafts flare across the storm panes—now dial the telegraph to Mark III.',
       },
     ]);
     return;
   }
 
-  // NPC relic show reactions
   if (hotspot.kind === 'npc') {
     playSfx('paper');
     if (hotspot.npcId === 'corvus' && selectedItem === 'tide-chart') {
@@ -425,7 +419,7 @@ export function solveStoryClueDeduction(ctx) {
           speaker: 'HARBORMASTER CORVUS',
           speakerId: 'corvus',
           memoryTag: 'EXAMINED TIDE CHART',
-          text: 'Aye, Tomas’s tight sailor hand: outer sluice, D-minor bell, and Mark III on the north shutter. Keep that vellum close, Maren.',
+          text: 'Aye, Tomas’s clipped sailor hand: outer sea-wheel, D-minor bell, and Mark III on the north shutter. Don’t let the salt ruin that ink.',
         },
       ]);
       return;
@@ -435,7 +429,7 @@ export function solveStoryClueDeduction(ctx) {
         {
           speaker: 'TUNER ORLA',
           speakerId: 'orla',
-          text: 'Still warm and gleaming! Don’t hand it to me — press that rosin tallow straight into the hairline crack on the hanging bell.',
+          text: 'Still steaming! Don’t hand it to me—feed that warm pine rosin straight into the hairline scar on the hanging bronze bell.',
         },
       ]);
       return;
@@ -444,27 +438,26 @@ export function solveStoryClueDeduction(ctx) {
       {
         speaker: hotspot.npcId === 'orla' ? 'TUNER ORLA' : 'HARBORMASTER CORVUS',
         speakerId: hotspot.npcId === 'orla' ? 'orla' : 'corvus',
-        text: 'Keep that dry in your satchel, Maren — Oakhaven’s brass and stone have better use for it than an old harbor keeper.',
+        text: 'Keep that dry in your satchel, Maren—Oakhaven’s brass and stone have keener use for it than an old harbor hand.',
       },
     ]);
     return;
   }
 
-  // Witty story-grounded non-matches (never generic "you can't do that")
   playSfx('denied');
   if (selectedItem === 'harbor-key' && hotspot.id === 'cracked-bell') {
-    openDialogue([{ speaker: 'MAREN VANE', speakerId: 'maren', text: 'Brass key on split bronze — rings like a dropped sixpence, not a fog-bell. Warm rosin is what heals a crack.' }]);
+    openDialogue([{ speaker: 'MAREN VANE', speakerId: 'maren', text: 'Brass key on split bronze—rings like a dropped sixpence, not a fog-bell. Warm pine rosin heals a crack.' }]);
     return;
   }
   if (selectedItem === 'tide-chart') {
-    openDialogue([{ speaker: 'MAREN VANE', speakerId: 'maren', text: 'Father’s chart is meant to be read, not stuffed into iron gears. Right-click it in my satchel or press L for the Ledger.' }]);
+    openDialogue([{ speaker: 'MAREN VANE', speakerId: 'maren', text: 'Father’s chart belongs to the eye, not jammed in iron gears. Right-click it in my satchel or press L for the Ledger.' }]);
     return;
   }
   openDialogue([
     {
       speaker: 'MAREN VANE',
       speakerId: 'maren',
-      text: `Using that on the ${hotspot.displayName.toLowerCase()} won’t answer Oakhaven’s seals — every lock in Father’s chart fits one honest piece of harbor craft.`,
+      text: `That won’t answer the ${hotspot.displayName.toLowerCase()}—every seal on Father’s chart yields to one piece of harbor craft.`,
     },
   ]);
 }
@@ -472,45 +465,45 @@ export function solveStoryClueDeduction(ctx) {
 export function describeRightClickLook(hotspot, worldState) {
   const looks = {
     'tide-wheel': worldState.sluiceDrained
-      ? 'Salt-whitened iron spokes locked wide open. You can feel cool sea-air rushing down the culvert beneath your soles.'
-      : 'An iron sluice-wheel furred in barnacles and brine. Its conduit feeds air straight under the Bell-Foundry floor.',
+      ? 'Salt-whitened iron spokes pinned wide open. Cool gale wind roars down the culvert beneath our soles.'
+      : 'Barnacle-furred iron sluice-wheel feeding the air duct straight beneath Orla’s foundry hearth.',
     'salvage-lockbox': worldState.lockboxOpened
-      ? 'Oak staves and brass corner-straps, resting unlatched beside the sea-steps.'
-      : 'Father’s oak salvage chest, cinched in sea-green brass. The Vane diving-bell emblem is hammered right over the keyhole.',
-    'notice-board': 'Guild parchment nailed to wet granite under heavy crimson sealing-wax. The ink is seven years old and still bitter.',
-    'exit-foundry': 'An arched belfry doorway breathing woodsmoke, melted beeswax, and the iron scent of old bronze.',
-    'npc-corvus': 'Harbormaster Corvus leans into his ash staff, oil-lamp steady in a scarred fist. He never once looks away from the sea-steps.',
+      ? 'Oak staves strapped in sea-green brass, resting unlatched beside the wet pier stones.'
+      : 'Tomas’s oak salvage chest, cinched in tarnished brass with the Vane diving-bell crest hammered over its keyhole.',
+    'notice-board': 'Guild parchment nailed to wet granite under bruised crimson wax. The clerk’s ink is old and still bitter.',
+    'exit-foundry': 'An arched belfry doorway breathing woodsmoke, hot beeswax, and the iron tang of old bronze.',
+    'npc-corvus': 'Harbormaster Corvus grips his driftwood cane and brass harbor fob. He never once looks directly at the crimson wax.',
     'exit-chamber': worldState.sluiceDrained && worldState.bellRung && worldState.beaconAligned
-      ? 'Sea-steps gleaming turquoise under the amber oculus beam — open at last for the first time in seven autumns.'
-      : 'Barnacle-slick granite stairs disappearing beneath black harbor water until all three seals yield.',
-    'exit-pier': 'Cold twilight mist curls through the arched doorway back to the Low-Tide Causeway.',
+      ? 'Barnacle-silvered stairs glowing turquoise under the amber shaft—open at last.'
+      : 'Granite sea-steps disappearing into black tidewater until all three harbor seals yield.',
+    'exit-pier': 'Copper-tinted dusk mist curls through the open arch back onto the Low-Tide Causeway.',
     'rosin-bowl': worldState.sluiceDrained
-      ? 'A hammered brass cauldron steaming gently with golden pine rosin and beeswax.'
-      : 'Hard amber lumps of pine rosin sitting dull inside a cold brass basin.',
+      ? 'Hammered copper basin brimming with warm, glowing pine rosin and beeswax.'
+      : 'Cold, hard lumps of amber pine rosin sitting dull inside a soot-darkened copper basin.',
     'cracked-bell': worldState.bellRung
-      ? 'Two tons of cathedral bronze humming quietly in D-minor, its hairline scar inlaid with cured gold.'
-      : 'Tomas Vane’s masterwork fog-bell, hanging silent on oiled chains with a single bright hairline fissure down its cheek.',
-    'chime-pipes': 'Three graduated bronze test-pipes bolted into the brick vault — tuned for A-natural, C-major, and cathedral D-minor.',
-    'npc-orla': 'Tuner Orla keeps soot on her apron and a copper tuning fork tucked in her belt. She hears cracks in bronze before eyes ever spot them.',
-    'exit-lantern': 'Wrought-iron spiral steps winding upward into the wind-beaten watch-tower cupola.',
-    'exit-foundry-down': 'Tight iron stairs dropping back toward the warmth of Orla’s casting hearth.',
-    'captains-desk': 'Charts weighted down with brass calipers and Tomas’s open harbor logbook, pages buckled by sea-damp.',
+      ? 'Two tons of cathedral bronze humming quietly in D-minor, its cured scar inlaid with amber.'
+      : 'Tomas Vane’s masterwork fog-bell, hanging mute on iron chains with a bright hairline crack down its cheek.',
+    'chime-pipes': 'Three graduated bronze test-pipes bolted into the brick vault—tuned for A-natural, C-major, and D-minor.',
+    'npc-orla': 'Tuner Orla holds her hand-forged copper tuning fork steady in soot-stained fingers. She hears flaws in bronze before eyes catch them.',
+    'exit-lantern': 'Wrought-iron spiral steps winding upward into the gale-beaten watch-tower cupola.',
+    'exit-foundry-down': 'Tight iron stairs dropping back toward the warmth of Orla’s casting fire.',
+    'captains-desk': 'Charts pinned under brass calipers beside Tomas’s open harbor watch-log, pages stiff with sea-salt.',
     'fresnel-lens': worldState.prismFitted
-      ? 'Concentric crystal rings blazing warm amber through Tomas’s restored north wedge.'
-      : 'A towering glass-and-brass Fresnel cage turning blind through the storm with its north prism missing.',
-    'bearing-console': 'A ship’s brass telegraph pedestal engraved with three tide bearings: Mark I, Mark II, and Mark III.',
+      ? 'Concentric crystal rings blazing warm amber through Tomas’s restored north prism.'
+      : 'Towering glass-and-brass Fresnel cage turning blind through storm rain with its north prism missing.',
+    'bearing-console': 'Ship’s brass telegraph pedestal engraved with three tide bearings: Mark I, Mark II, and Mark III.',
     'signal-window': 'Rain-scored storm glass looking straight across Oakhaven Shoal toward the dark anchorage.',
-    'exit-surface': 'Moss-veined stairs climbing back toward the causeway air before the equinox tide returns.',
-    'reliquary-ledger': 'A wave-carved stone plinth kept miraculously dry by the vault’s air pocket.',
-    'diving-bell': 'Six hundredweight of hammered brass and thick quartz viewports — the diving-bell that carried Tomas Vane down in ’94.',
-    'npc-corvus-climax': 'Corvus stands hat in hand beside Tomas’s brass bell, waiting to see what kind of dawn you choose for Oakhaven.',
+    'exit-surface': 'Moss-veined stairs climbing back toward the causeway before the equinox tide returns.',
+    'reliquary-ledger': 'Wave-carved granite plinth kept miraculously dry by the sunken vault’s air pocket.',
+    'diving-bell': 'Six hundredweight of riveted brass and thick quartz glass—the bell that carried Tomas Vane down in ’94.',
+    'npc-corvus-climax': 'Corvus stands across Tomas’s diving-bell, knuckles white around his driftwood cane, waiting for your verdict.',
   };
-  return looks[hotspot.id] || `Salt, brass, and seven autumns of weather cling to the ${hotspot.displayName.toLowerCase()}.`;
+  return looks[hotspot.id] || `Salt, brass, and winter weather cling to the ${hotspot.displayName.toLowerCase()}.`;
 }
 
 export function evaluateHarborSeals(memory) {
   const remaining = [];
-  if (!hasRecordedDeed(memory, 'freed_sluice_gate')) remaining.push('bleed the outer tide-sluice');
+  if (!hasRecordedDeed(memory, 'freed_sluice_gate')) remaining.push('crack the outer sea-wheel');
   if (!hasRecordedDeed(memory, 'rang_true_bell')) remaining.push('mend and ring the foundry bell');
   if (!hasRecordedDeed(memory, 'aligned_harbor_beacon')) remaining.push('align the north amber prism to Mark III');
   return { unlocked: remaining.length === 0, remaining };
@@ -519,8 +512,8 @@ export function evaluateHarborSeals(memory) {
 export function checkHarmonicBellDeduction(ctx) {
   const { worldState, memory, playSfx, triggerPulse, hotspot, openDialogue } = ctx;
   const pitches = [
-    { id: 'pipe-a', label: 'Vent I · A-Natural', note: 'Thin and brittle — autumn fog swallows it ten yards off the quay.' },
-    { id: 'pipe-c', label: 'Vent II · C-Major', note: 'Brisk and bright, used for noon customs calls — never the sea-vault.' },
+    { id: 'pipe-a', label: 'Vent I · A-Natural', note: 'Thin and brittle—autumn fog swallows it ten yards off the quay.' },
+    { id: 'pipe-c', label: 'Vent II · C-Major', note: 'Brisk and bright, meant for noon customs calls—never the sea-vault.' },
     { id: 'pipe-d', label: 'Vent III · D-Minor', note: 'Deep cathedral bronze! The exact third-vent pitch inked in Father’s chart.' },
   ];
   const index = worldState.chimePipeIndex % pitches.length;
@@ -530,7 +523,7 @@ export function checkHarmonicBellDeduction(ctx) {
     memory,
     'tested_chime_pipes',
     'Harmonic Chime-Pipes',
-    'Sounded the foundry pipes: Vent III (D-Minor) matches the resonance stamped in Tomas’s tide chart.',
+    'Sounded the foundry pipes: Vent III (D-Minor) matches the pitch stamped in Tomas’s tide chart.',
   );
   playSfx(pitch.id);
   triggerPulse(hotspot.cx, hotspot.cy, index === 2 ? '#ffe082' : '#7ad2c4');
@@ -553,7 +546,7 @@ export function alignLighthousePrism(ctx) {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
         memoryTag: 'BEACON LOCKED · MARK III',
-        text: 'The brass telegraph stays pinned on Mark III — Slack Water. Warm amber light strikes straight into the Sunken Sea-Steps.',
+        text: 'The brass telegraph stays pinned on Mark III—Slack Water. Warm amber light strikes straight onto the Sunken Gate.',
       },
     ]);
     return;
@@ -578,7 +571,7 @@ export function alignLighthousePrism(ctx) {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
         memoryTag: 'SEAL BROKEN: BEACON ALIGNED',
-        text: 'The brass telegraph clicks into Mark III — Slack Water! Our amber shaft swings downward, piercing sea-fog straight onto the Sunken Sea-Steps.',
+        text: 'The brass telegraph clicks into Mark III—Slack Water! Our amber shaft plunges through storm-mist straight onto the Sunken Gate.',
       },
     ]);
     return;
@@ -591,7 +584,7 @@ export function alignLighthousePrism(ctx) {
       {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
-        text: `Dial set to ${label} — Father’s exact mark! Still, the beam stays pale until I slot the Amber Signal Prism into the Fresnel lens above.`,
+        text: `Dial set to ${label}—Father’s exact bearing! Still, the beam stays pale until I slot Tomas’s Amber Signal Prism into the Fresnel lens.`,
       },
     ]);
   } else {
@@ -599,7 +592,7 @@ export function alignLighthousePrism(ctx) {
       {
         speaker: 'MAREN VANE',
         speakerId: 'maren',
-        text: `The brass tide-telegraph ratchets to ${label}. Father’s salt-stained chart calls for Mark III — Slack Water.`,
+        text: `The brass tide-telegraph ratchets to ${label}. Father’s salt-stained chart calls for Mark III—Slack Water.`,
       },
     ]);
   }

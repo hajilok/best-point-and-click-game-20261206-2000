@@ -7,10 +7,10 @@
 An original, 100% offline browser point-and-click adventure built with zero external dependencies and zero network requests for the [make.fun](https://make.fun/r/41fw6r6c) bounty.
 
 ## Features
-- **Four Interconnected Painted Rooms**: *The Low-Tide Causeway*, *The Drowned Bell-Foundry*, *The Watch-Tower Lantern Room*, and *The Sunken Bell-Chamber*, rendered with procedural gouache brushwork, paper tooth, chiaroscuro lighting, and distinct color harmonies.
-- **Silhouette-Readable Cast & Dynamic NPC Memory**: Play as tidal cartographer **Maren Vane** alongside **Harbormaster Corvus Bell** and **Tuner Orla**, who remember every deed you perform across rooms and reshape dialogue and endings accordingly.
-- **Story-Driven Deduction (Zero Moon-Logic)**: Drain the tidal sluice to raise the foundry furnace draft, seal the cracked harbor bell with warm rosin wax, tune its D-minor chime, and align the Fresnel lighthouse prism using your father's ledger bearings.
-- **Instant Feel & Responsive Controls**: Swift walk-to-hotspot pathing (double-click to act immediately), context-sensitive brass compass cursor with verb/target callouts, full keyboard shortcuts (`H`/`Space` hotspot highlight, `L` Bell-Diver's Ledger, `1`–`6` inventory, `M` mute), and procedural WebAudio foley.
+- **Four Interconnected Hand-Painted Gouache Rooms**: *The Low-Tide Causeway*, *The Drowned Bell-Foundry*, *The Watch-Tower Lantern Room*, and *The Sunken Bell-Chamber*, combining dark-sepia pen-and-ink & gouache perspective backdrops with live volumetric lighting, embers, storm rain, and interactive world mutations.
+- **2D Perspective Cast & Dynamic NPC Memory**: Play as tidal cartographer **Maren Vane** alongside **Harbormaster Corvus** and **Tuner Orla**, rendered with perspective depth scaling, grounded shadows, wet-stone reflections, oil cameo portraits, and a cross-room memory ledger that reshapes dialogue and endings.
+- **Story-Driven Deduction (Zero Moon-Logic)**: Drain the outer tide-sluice to raise the foundry furnace draft, seal the cracked harbor bell with warm rosin wax, tune its cathedral D-minor chime, and align the Fresnel lighthouse prism using your father's ledger bearings.
+- **Instant Feel & Responsive Controls**: True 2D walk-to-hotspot pathing (double-click to act immediately), right-click literary examination on every world object and satchel relic, context-sensitive antique brass cursor with verb/target callouts, full keyboard shortcuts (`H`/`Space` hotspot highlight, `L` Bell-Diver's Ledger, `1`–`5` satchel relics, `M` mute), and procedural WebAudio foley.
 
 ## Play Locally
 ```bash

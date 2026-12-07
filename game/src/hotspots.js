@@ -1,6 +1,6 @@
-// Hotspot hit-testing, verb resolution, and organic diegetic brass glint beacons.
+// Hotspot hit-testing, verb resolution, and subtle diegetic warm catchlight glints.
 
-import { getItemMeta } from './inventory.js';
+import { inspectRelicMeta } from './inventory.js';
 
 export function hitTestHotspots(hotspots, x, y) {
   for (let i = hotspots.length - 1; i >= 0; i -= 1) {
@@ -12,17 +12,17 @@ export function hitTestHotspots(hotspots, x, y) {
   return null;
 }
 
-export function resolveHotspotVerb(hotspot, selectedItemId, worldState) {
+export function resolveContextualVerb(hotspot, selectedItemId, worldState) {
   if (!hotspot) {
     if (selectedItemId) {
-      const item = getItemMeta(selectedItemId);
-      return { verb: 'USE', label: `USE ${item.shortName}`, mode: 'item' };
+      const item = inspectRelicMeta(selectedItemId);
+      return { verb: 'USE', label: `USE ${item.shortName}`, mode: 'item', anchorTopY: null };
     }
-    return { verb: 'WALK', label: 'WALK', mode: 'walk' };
+    return { verb: 'WALK', label: 'WALK', mode: 'walk', anchorTopY: null };
   }
 
   if (selectedItemId && hotspot.kind !== 'exit') {
-    const item = getItemMeta(selectedItemId);
+    const item = inspectRelicMeta(selectedItemId);
     return {
       verb: 'USE',
       label: `USE ${item.shortName} → ${hotspot.displayName}`,
@@ -33,7 +33,10 @@ export function resolveHotspotVerb(hotspot, selectedItemId, worldState) {
 
   let verb = hotspot.verb;
   if (hotspot.id === 'tide-wheel' && worldState.sluiceDrained) verb = hotspot.activeVerb || 'CHECK';
-  if (hotspot.id === 'cracked-bell' && worldState.bellSealed) verb = 'STRIKE';
+  if (hotspot.id === 'cracked-bell' && worldState.bellRung) verb = hotspot.activeVerb || 'RING';
+  else if (hotspot.id === 'cracked-bell' && worldState.bellSealed) verb = 'STRIKE';
+  if (hotspot.id === 'rosin-bowl' && (worldState.inventory.includes('rosin-wax') || worldState.bellSealed)) verb = hotspot.activeVerb || 'INSPECT';
+  if (hotspot.id === 'reliquary-ledger' && worldState.inventory.includes('divers-ledger')) verb = hotspot.activeVerb || 'INSPECT';
   if (hotspot.id === 'salvage-lockbox' && !worldState.lockboxOpened) verb = 'INSPECT';
 
   let mode = 'inspect';
@@ -44,113 +47,105 @@ export function resolveHotspotVerb(hotspot, selectedItemId, worldState) {
   return { verb, label: `${verb} · ${hotspot.displayName}`, mode, anchorTopY: hotspot.y };
 }
 
-export function paintDiegeticHotspots(ctx, hotspots, hovered, time, revealAll) {
+export function renderDiegeticHotspotGlints(ctx, hotspots, hovered, time, revealAll) {
   for (let i = 0; i < hotspots.length; i += 1) {
     const spot = hotspots[i];
     const isHovered = hovered && hovered.id === spot.id;
-    const pulse = 0.5 + 0.5 * Math.sin(time * 2.6 + i * 1.45);
     const color = spot.highlightColor || '#f5cb75';
 
-    // Never stamp floating badges onto NPC hats! NPCs only display hover brackets or H-key plaque.
-    if (spot.kind === 'npc') {
-      if (isHovered) {
-        ctx.save();
-        paintBrassCornerBrackets(ctx, spot.x - 4, spot.y - 4, spot.w + 8, spot.h + 8, '#8ce8dc');
-        ctx.restore();
-      } else if (revealAll) {
-        ctx.save();
-        paintHotspotPlaque(ctx, spot.cx, Math.max(76, spot.y - 12), spot.displayName, '#8ce8dc');
-        ctx.restore();
-      }
-      continue;
-    }
-
-    // Organic jewel-like 4-point brass star glint + warm rim halo on usable world props
-    const bx = spot.cx;
-    const by = spot.id === 'tide-wheel' ? spot.y + 44 : spot.id === 'notice-board' ? spot.cy + 14 : spot.cy;
-    const haloR = (isHovered ? 30 : 22) + pulse * 6;
-
-    ctx.save();
-    const glow = ctx.createRadialGradient(bx, by, 1, bx, by, haloR);
-    glow.addColorStop(0, isHovered ? 'rgba(255, 240, 178, 0.82)' : 'rgba(255, 224, 144, 0.62)');
-    glow.addColorStop(0.45, isHovered ? 'rgba(244, 199, 110, 0.34)' : 'rgba(244, 199, 110, 0.18)');
-    glow.addColorStop(1, 'rgba(244, 199, 110, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(bx, by, haloR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Subtle delicate brass shimmer ring (no heavy black circle sticker!)
-    ctx.strokeStyle = isHovered ? '#fff6d4' : color;
-    ctx.globalAlpha = isHovered ? 0.92 : revealAll ? 0.84 : 0.48 + pulse * 0.28;
-    ctx.lineWidth = isHovered ? 1.8 : 1.25;
-    ctx.beginPath();
-    ctx.arc(bx, by, (isHovered ? 14 : 10) + pulse * 2.5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Crisp 4-pointed painterly ivory-gold star sparkle
-    const arm = isHovered ? 10 : 7.5 + pulse * 1.5;
-    const inner = arm * 0.28;
-    ctx.globalAlpha = isHovered ? 1.0 : 0.86 + pulse * 0.14;
-    ctx.fillStyle = '#fff9e2';
-    ctx.beginPath();
-    ctx.moveTo(bx, by - arm);
-    ctx.lineTo(bx + inner, by - inner);
-    ctx.lineTo(bx + arm, by);
-    ctx.lineTo(bx + inner, by + inner);
-    ctx.lineTo(bx, by + arm);
-    ctx.lineTo(bx - inner, by + inner);
-    ctx.lineTo(bx - arm, by);
-    ctx.lineTo(bx - inner, by - inner);
-    ctx.closePath();
-    ctx.fill();
-
     if (isHovered) {
-      paintBrassCornerBrackets(ctx, spot.x - 4, spot.y - 4, spot.w + 8, spot.h + 8, color);
+      ctx.save();
+      paintEngravedFocusCorners(ctx, spot.x - 4, spot.y - 4, spot.w + 8, spot.h + 8, spot.kind === 'npc' ? '#8ce8dc' : color);
+      ctx.restore();
     }
+
     if (revealAll && !isHovered) {
-      paintHotspotPlaque(ctx, bx, Math.max(76, spot.y - 10), spot.displayName, color);
+      ctx.save();
+      const px = spot.glint ? spot.glint.x : spot.cx;
+      const py = Math.max(72, spot.y - 10);
+      paintBrassNamePlaque(ctx, px, py, spot.displayName, spot.kind === 'npc' ? '#8ce8dc' : color);
+      ctx.restore();
     }
-    ctx.restore();
+
+    // Subtle organic warm specular catchlight glint on unhovered usable world props (never stamped on NPC hats!)
+    if (!isHovered && spot.kind !== 'npc' && spot.glint) {
+      const pulse = 0.5 + 0.5 * Math.sin(time * 2.4 + i * 1.7);
+      const gx = spot.glint.x;
+      const gy = spot.glint.y;
+      ctx.save();
+      const glow = ctx.createRadialGradient(gx, gy, 1, gx, gy, 21 + pulse * 6);
+      glow.addColorStop(0, 'rgba(255, 244, 196, 0.86)');
+      glow.addColorStop(0.42, 'rgba(244, 198, 110, 0.34)');
+      glow.addColorStop(1, 'rgba(244, 198, 110, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 21 + pulse * 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Delicate dark-ringed brass glint so it pops crisply on both bright brass and shadowed iron
+      const arm = 7 + pulse * 2.4;
+      ctx.strokeStyle = 'rgba(12, 18, 28, 0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.fillStyle = `rgba(255, 250, 224, ${0.82 + pulse * 0.18})`;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy - arm);
+      ctx.lineTo(gx + 1.9, gy - 1.9);
+      ctx.lineTo(gx + arm, gy);
+      ctx.lineTo(gx + 1.9, gy + 1.9);
+      ctx.lineTo(gx, gy + arm);
+      ctx.lineTo(gx - 1.9, gy + 1.9);
+      ctx.lineTo(gx - arm, gy);
+      ctx.lineTo(gx - 1.9, gy - 1.9);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+    }
   }
 }
 
-function paintBrassCornerBrackets(ctx, x, y, w, h, color) {
-  const len = 13;
+function paintEngravedFocusCorners(ctx, x, y, w, h, color) {
+  const len = 16;
+  const drawPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(x, y + len);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x + len, y);
+    ctx.moveTo(x + w - len, y);
+    ctx.lineTo(x + w, y);
+    ctx.lineTo(x + w, y + len);
+    ctx.moveTo(x + w, y + h - len);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x + w - len, y + h);
+    ctx.moveTo(x + len, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.lineTo(x, y + h - len);
+    ctx.stroke();
+  };
+  ctx.strokeStyle = 'rgba(8, 12, 20, 0.72)';
+  ctx.lineWidth = 4.6;
+  drawPath();
   ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.globalAlpha = 0.86;
-  ctx.beginPath();
-  ctx.moveTo(x, y + len);
-  ctx.lineTo(x, y);
-  ctx.lineTo(x + len, y);
-  ctx.moveTo(x + w - len, y);
-  ctx.lineTo(x + w, y);
-  ctx.lineTo(x + w, y + len);
-  ctx.moveTo(x + w, y + h - len);
-  ctx.lineTo(x + w, y + h);
-  ctx.lineTo(x + w - len, y + h);
-  ctx.moveTo(x + len, y + h);
-  ctx.lineTo(x, y + h);
-  ctx.lineTo(x, y + h - len);
-  ctx.stroke();
+  ctx.lineWidth = 2.5;
+  ctx.globalAlpha = 0.94;
+  drawPath();
 }
 
-function paintHotspotPlaque(ctx, cx, y, label, accentColor) {
+function paintBrassNamePlaque(ctx, cx, y, label, accentColor) {
   ctx.font = 'bold 13.5px Georgia, serif';
   const textW = ctx.measureText(label).width;
   const boxW = textW + 22;
   const boxH = 24;
   const bx = Math.max(16, Math.min(1264 - boxW, cx - boxW / 2));
   const by = y - boxH / 2;
-  ctx.fillStyle = 'rgba(12, 18, 29, 0.9)';
+  ctx.fillStyle = 'rgba(12, 18, 29, 0.92)';
   ctx.strokeStyle = accentColor;
   ctx.lineWidth = 1.3;
   ctx.beginPath();
-  ctx.roundRect(bx, by, boxW, boxH, 6);
+  ctx.roundRect(bx, by, boxW, boxH, 5);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#f6ecd4';
+  ctx.fillStyle = '#f8efd6';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(label, bx + boxW / 2, by + boxH / 2 + 0.5);

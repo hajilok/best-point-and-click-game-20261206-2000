@@ -1,6 +1,5 @@
 [
-  { "name": "1-causeway.jpg", "query": "?shot=causeway" },
-  { "name": "2-foundry.jpg", "query": "?shot=foundry" },
-  { "name": "3-lantern.jpg", "query": "?shot=lantern" },
-  { "name": "4-chamber.jpg", "query": "?shot=chamber" }
+  { "name": "1-causeway.jpg", "description": "Act I — Low-Tide Causeway live gameplay capture" },
+  { "name": "2-foundry.jpg", "description": "Act II — Drowned Bell-Foundry live gameplay capture" },
+  { "name": "3-chamber.jpg", "description": "Act IV — Sunken Bell-Chamber climax live gameplay capture" }
 ]

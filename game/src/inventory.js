@@ -1,127 +1,164 @@
-// Sleek antique-brass inventory strip with illustrated items and maritime compass filigree.
+// Bespoke 5-slot antique brass relic satchel with hand-inked gouache item illustrations.
 
-export function createInventoryStrip() {
+export function createRelicSatchel() {
   return {
     items: ['harbor-key', 'tide-chart'],
     selectedId: null,
-    slotRects: buildSlotRects(),
+    slotRects: buildFiveSlotRects(),
   };
 }
 
-export function getItemMeta(itemId) {
-  return ITEM_CATALOG[itemId] || { id: itemId, name: itemId, shortName: itemId, description: '' };
+export function inspectRelicMeta(itemId) {
+  return RELIC_CATALOG[itemId] || {
+    id: itemId,
+    name: itemId,
+    shortName: itemId,
+    lines: [itemId, ''],
+    description: '',
+  };
 }
 
-export function hitTestInventorySlot(inventory, x, y) {
-  for (let i = 0; i < inventory.slotRects.length; i += 1) {
-    const r = inventory.slotRects[i];
+export function hitTestSatchelSlot(satchel, x, y) {
+  for (let i = 0; i < satchel.slotRects.length; i += 1) {
+    const r = satchel.slotRects[i];
     if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
-      return { index: i, itemId: inventory.items[i] || null, rect: r };
+      return { index: i, itemId: satchel.items[i] || null, rect: r };
     }
   }
   return null;
 }
 
-export function paintInventoryStrip(ctx, inventory, hoveredIndex, time) {
-  const barX = 76;
-  const barY = 704;
-  const barW = 1128;
-  const barH = 86;
+export function renderSatchelBar(ctx, satchel, hoveredIndex, time) {
+  const barX = 64;
+  const barY = 716;
+  const barW = 1152;
+  const barH = 76;
 
   ctx.save();
+
+  // Deep oiled-leather and midnight-slate satchel dock anchored cleanly along bottom edge
   const bg = ctx.createLinearGradient(0, barY, 0, barY + barH);
-  bg.addColorStop(0, 'rgba(18, 25, 38, 0.94)');
-  bg.addColorStop(1, 'rgba(10, 14, 23, 0.97)');
+  bg.addColorStop(0, 'rgba(18, 22, 31, 0.96)');
+  bg.addColorStop(0.5, 'rgba(12, 15, 22, 0.98)');
+  bg.addColorStop(1, 'rgba(8, 10, 16, 0.99)');
   ctx.fillStyle = bg;
-  ctx.strokeStyle = '#c89b54';
+  ctx.strokeStyle = '#c89b52';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(barX, barY, barW, barH, 9);
+  ctx.roundRect(barX, barY, barW, barH, 8);
   ctx.fill();
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(232, 189, 114, 0.24)';
+  // Engraved inner brass hairline & corner rivets
+  ctx.strokeStyle = 'rgba(235, 194, 120, 0.24)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.roundRect(barX + 4, barY + 4, barW - 8, barH - 8, 6);
+  ctx.roundRect(barX + 4, barY + 4, barW - 8, barH - 8, 5);
   ctx.stroke();
 
-  // Engraved satchel header on left
-  ctx.fillStyle = '#e5be74';
-  ctx.font = 'bold 13px Georgia, serif';
+  paintBrassRivet(ctx, barX + 10, barY + 10);
+  paintBrassRivet(ctx, barX + barW - 10, barY + 10);
+  paintBrassRivet(ctx, barX + 10, barY + barH - 10);
+  paintBrassRivet(ctx, barX + barW - 10, barY + barH - 10);
+
+  // Left engraved brass satchel ledger plate
+  ctx.fillStyle = '#f2c772';
+  ctx.font = 'bold 14px Georgia, serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('SATCHEL', barX + 18, barY + 26);
-  ctx.fillStyle = '#a4b7cb';
-  ctx.font = '12px Georgia, serif';
-  ctx.fillText(`${inventory.items.length} / 6 ITEMS`, barX + 18, barY + 46);
-  ctx.fillStyle = '#7e93a9';
-  ctx.font = 'italic 11px Georgia, serif';
-  ctx.fillText('Click use · Right-click look', barX + 18, barY + 66);
+  ctx.fillText('SATCHEL', barX + 20, barY + 24);
 
-  paintBrassRivet(ctx, barX + 9, barY + 9);
-  paintBrassRivet(ctx, barX + barW - 9, barY + 9);
-  paintBrassRivet(ctx, barX + 9, barY + barH - 9);
-  paintBrassRivet(ctx, barX + barW - 9, barY + barH - 9);
+  ctx.fillStyle = '#c6b594';
+  ctx.font = 'bold 12px Georgia, serif';
+  ctx.fillText(`${satchel.items.length} / 5 RELICS`, barX + 20, barY + 43);
 
-  for (let i = 0; i < inventory.slotRects.length; i += 1) {
-    const slot = inventory.slotRects[i];
-    const itemId = inventory.items[i] || null;
-    const isSelected = itemId !== null && inventory.selectedId === itemId;
+  ctx.fillStyle = '#c8ba9c';
+  ctx.font = 'italic 11.5px Georgia, serif';
+  ctx.fillText('L-Use · R-Examine', barX + 20, barY + 60);
+
+  // Subtle vertical antique brass divider separating label from the 5 relic cards
+  ctx.strokeStyle = 'rgba(214, 170, 96, 0.32)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(barX + 162, barY + 12);
+  ctx.lineTo(barX + 162, barY + barH - 12);
+  ctx.stroke();
+
+  for (let i = 0; i < satchel.slotRects.length; i += 1) {
+    const slot = satchel.slotRects[i];
+    const itemId = satchel.items[i] || null;
+    const isSelected = itemId !== null && satchel.selectedId === itemId;
     const isHovered = hoveredIndex === i;
 
-    const slotBg = ctx.createLinearGradient(slot.x, slot.y, slot.x, slot.y + slot.h);
+    const cardBg = ctx.createLinearGradient(slot.x, slot.y, slot.x, slot.y + slot.h);
     if (isSelected) {
-      slotBg.addColorStop(0, 'rgba(98, 70, 26, 0.92)');
-      slotBg.addColorStop(1, 'rgba(42, 30, 14, 0.96)');
+      cardBg.addColorStop(0, 'rgba(112, 78, 28, 0.94)');
+      cardBg.addColorStop(1, 'rgba(46, 31, 13, 0.98)');
     } else if (itemId) {
-      slotBg.addColorStop(0, isHovered ? 'rgba(38, 52, 74, 0.95)' : 'rgba(26, 36, 52, 0.94)');
-      slotBg.addColorStop(1, 'rgba(15, 22, 34, 0.96)');
+      cardBg.addColorStop(0, isHovered ? 'rgba(44, 54, 72, 0.96)' : 'rgba(28, 34, 46, 0.94)');
+      cardBg.addColorStop(1, 'rgba(15, 19, 28, 0.98)');
     } else {
-      slotBg.addColorStop(0, 'rgba(20, 28, 42, 0.68)');
-      slotBg.addColorStop(1, 'rgba(12, 17, 27, 0.78)');
+      cardBg.addColorStop(0, 'rgba(20, 25, 34, 0.56)');
+      cardBg.addColorStop(1, 'rgba(11, 14, 21, 0.68)');
     }
 
-    ctx.fillStyle = slotBg;
-    ctx.strokeStyle = isSelected ? '#ffe089' : isHovered && itemId ? '#e5bc70' : itemId ? '#a8844b' : 'rgba(176, 146, 94, 0.3)';
-    ctx.lineWidth = isSelected ? 2.4 : itemId ? 1.7 : 1.1;
+    ctx.fillStyle = cardBg;
+    ctx.strokeStyle = isSelected
+      ? '#ffe48f'
+      : isHovered && itemId
+        ? '#ebc272'
+        : itemId
+          ? '#a98348'
+          : 'rgba(182, 150, 96, 0.22)';
+    ctx.lineWidth = isSelected ? 2.4 : itemId ? 1.6 : 1;
     ctx.beginPath();
-    ctx.roundRect(slot.x, slot.y, slot.w, slot.h, 7);
+    ctx.roundRect(slot.x, slot.y, slot.w, slot.h, 6);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = itemId ? 'rgba(232, 193, 118, 0.75)' : 'rgba(164, 142, 102, 0.36)';
-    ctx.font = 'bold 11px Georgia, serif';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText(String(i + 1), slot.x + 7, slot.y + 5);
-
     if (itemId) {
-      const meta = getItemMeta(itemId);
-      const bob = isSelected ? Math.sin(time * 4.5) * 2 : 0;
-      const halo = ctx.createRadialGradient(slot.x + slot.w / 2, slot.y + 27 + bob, 4, slot.x + slot.w / 2, slot.y + 27 + bob, 28);
-      halo.addColorStop(0, isSelected ? 'rgba(255, 214, 118, 0.44)' : 'rgba(229, 183, 105, 0.25)');
-      halo.addColorStop(1, 'rgba(229, 183, 105, 0)');
-      ctx.fillStyle = halo;
+      const meta = inspectRelicMeta(itemId);
+      const bob = isSelected ? Math.sin(time * 4.5) * 1.8 : 0;
+      const iconCx = slot.x + 33;
+      const iconCy = slot.y + slot.h / 2 + bob;
+
+      // Warm backlit vellum cameo well behind each hand-inked relic
+      const well = ctx.createRadialGradient(iconCx, iconCy, 3, iconCx, iconCy, 25);
+      well.addColorStop(0, isSelected ? 'rgba(255, 224, 134, 0.44)' : 'rgba(226, 182, 108, 0.22)');
+      well.addColorStop(0.7, 'rgba(16, 20, 30, 0.35)');
+      well.addColorStop(1, 'rgba(16, 20, 30, 0)');
+      ctx.fillStyle = well;
       ctx.beginPath();
-      ctx.arc(slot.x + slot.w / 2, slot.y + 27 + bob, 28, 0, Math.PI * 2);
+      ctx.arc(iconCx, iconCy, 25, 0, Math.PI * 2);
       ctx.fill();
 
-      paintItemIllustration(ctx, itemId, slot.x + slot.w / 2, slot.y + 27 + bob, 22);
+      renderRelicIcon(ctx, itemId, iconCx, iconCy, 21);
 
-      ctx.fillStyle = isSelected ? '#fff5cf' : '#f2e5c7';
-      ctx.font = 'bold 12.5px Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(meta.name, slot.x + slot.w / 2, slot.y + slot.h - 4);
+      // Bold two-line serif relic title — sharp & legible even at 382×238 contact-sheet scale
+      ctx.fillStyle = isSelected ? '#fff6d4' : '#f7edd4';
+      ctx.font = 'bold 14.5px Georgia, serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(meta.lines[0], slot.x + 64, slot.y + 23);
+      ctx.fillStyle = isSelected ? '#ffe08a' : '#d6c6a2';
+      ctx.font = 'bold 13.5px Georgia, serif';
+      ctx.fillText(meta.lines[1], slot.x + 64, slot.y + 42);
+
+      // Crisp corner numeral index
+      ctx.fillStyle = isSelected ? '#ffecb0' : 'rgba(244, 212, 146, 0.85)';
+      ctx.font = 'bold 11px Georgia, serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText(String(i + 1), slot.x + slot.w - 7, slot.y + 5);
     } else {
       paintCompassFiligree(ctx, slot.x + slot.w / 2, slot.y + slot.h / 2);
     }
   }
+
   ctx.restore();
 }
 
-export function paintItemIllustration(ctx, itemId, cx, cy, r) {
+export function renderRelicIcon(ctx, itemId, cx, cy, r) {
   ctx.save();
   ctx.translate(cx, cy);
   const s = r / 24;
@@ -129,86 +166,121 @@ export function paintItemIllustration(ctx, itemId, cx, cy, r) {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
+  // Soft sepia drop shadow uniting the inked icon with the warm brass tray
+  ctx.shadowColor = 'rgba(5, 8, 14, 0.72)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 2;
+
   if (itemId === 'harbor-key') {
-    ctx.rotate(-0.42);
-    const gold = ctx.createLinearGradient(-22, -10, 22, 10);
-    gold.addColorStop(0, '#ffe89f');
-    gold.addColorStop(0.5, '#d99e3e');
-    gold.addColorStop(1, '#94621e');
-    ctx.fillStyle = gold;
-    ctx.strokeStyle = '#2a1b08';
-    ctx.lineWidth = 2;
+    ctx.rotate(-0.44);
+    const brass = ctx.createLinearGradient(-22, -11, 22, 11);
+    brass.addColorStop(0, '#fff0b2');
+    brass.addColorStop(0.45, '#d89b3c');
+    brass.addColorStop(0.85, '#8f5d1a');
+    brass.addColorStop(1, '#58370c');
+    ctx.fillStyle = brass;
+    ctx.strokeStyle = '#1c1206';
+    ctx.lineWidth = 2.1;
+
+    // Ornate trefoil bow
     ctx.beginPath();
-    ctx.arc(-13, 0, 9.5, 0, Math.PI * 2);
+    ctx.arc(-13, 0, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#182130';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.fillStyle = '#141924';
     ctx.beginPath();
-    ctx.arc(-13, 0, 4.2, 0, Math.PI * 2);
+    ctx.arc(-13, 0, 4.4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = gold;
+    ctx.stroke();
+
+    // Grooved barrel & notched ward bit
+    ctx.fillStyle = brass;
     ctx.beginPath();
-    ctx.roundRect(-4.5, -3.2, 26, 6.4, 2);
+    ctx.roundRect(-4, -3.2, 26, 6.4, 2);
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(9, 3);
-    ctx.lineTo(9, 11);
-    ctx.lineTo(13, 11);
-    ctx.lineTo(13, 7);
-    ctx.lineTo(16, 7);
-    ctx.lineTo(16, 12);
-    ctx.lineTo(20.5, 12);
-    ctx.lineTo(20.5, 3);
+    ctx.lineTo(9, 12);
+    ctx.lineTo(13.5, 12);
+    ctx.lineTo(13.5, 7.5);
+    ctx.lineTo(16.5, 7.5);
+    ctx.lineTo(16.5, 13);
+    ctx.lineTo(21, 13);
+    ctx.lineTo(21, 3);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Hand-inked specular highlight along shaft
+    ctx.strokeStyle = 'rgba(255, 248, 214, 0.78)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-2, -1.2);
+    ctx.lineTo(19, -1.2);
+    ctx.stroke();
   } else if (itemId === 'tide-chart') {
-    ctx.rotate(-0.18);
-    const paper = ctx.createLinearGradient(-18, -14, 18, 16);
-    paper.addColorStop(0, '#f7e9c4');
-    paper.addColorStop(0.65, '#dfc58d');
-    paper.addColorStop(1, '#b69458');
-    ctx.fillStyle = paper;
-    ctx.strokeStyle = '#33220f';
-    ctx.lineWidth = 1.9;
+    ctx.rotate(-0.16);
+    const vellum = ctx.createLinearGradient(-20, -14, 20, 16);
+    vellum.addColorStop(0, '#faedd0');
+    vellum.addColorStop(0.55, '#ddc084');
+    vellum.addColorStop(1, '#ab8649');
+    ctx.fillStyle = vellum;
+    ctx.strokeStyle = '#24170a';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(-19, -14, 38, 28, 4);
+    ctx.roundRect(-19, -14, 38, 28, 3.5);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#c8a66a';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    // Rolled parchment edge
+    ctx.fillStyle = '#be9a5c';
     ctx.beginPath();
-    ctx.roundRect(-22, -15, 7, 30, 3.5);
+    ctx.roundRect(-22, -15, 7.5, 30, 3.5);
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = '#2d4c66';
-    ctx.lineWidth = 1.5;
+
+    // Sepia ink tide curves & compass rhumb lines
+    ctx.strokeStyle = '#2c465e';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(-10, -7);
     ctx.quadraticCurveTo(0, -11, 13, -6);
-    ctx.moveTo(-10, 0);
-    ctx.quadraticCurveTo(2, 4, 14, -1);
+    ctx.moveTo(-10, -0.5);
+    ctx.quadraticCurveTo(2, 4, 14, -1.5);
+    ctx.moveTo(-10, 6);
+    ctx.lineTo(1, 6);
     ctx.stroke();
-    ctx.fillStyle = '#b9382c';
+
+    // Crimson sealing-wax compass mark
+    ctx.fillStyle = '#a82c22';
+    ctx.strokeStyle = '#3a0e0a';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(8, 7, 6, 0, Math.PI * 2);
+    ctx.arc(9, 7, 6.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#ffe7a8';
+    ctx.stroke();
+    ctx.fillStyle = '#ffe9a8';
     ctx.beginPath();
-    ctx.moveTo(8, 3);
-    ctx.lineTo(9.8, 7);
-    ctx.lineTo(8, 11);
-    ctx.lineTo(6.2, 7);
+    ctx.moveTo(9, 2.8);
+    ctx.lineTo(10.8, 7);
+    ctx.lineTo(9, 11.2);
+    ctx.lineTo(7.2, 7);
     ctx.closePath();
     ctx.fill();
   } else if (itemId === 'rosin-wax') {
     const amber = ctx.createRadialGradient(-5, -6, 2, 0, 2, 22);
-    amber.addColorStop(0, '#fff0a8');
-    amber.addColorStop(0.45, '#f2a433');
-    amber.addColorStop(1, '#9e4d0f');
+    amber.addColorStop(0, '#fff3b5');
+    amber.addColorStop(0.45, '#f0a22e');
+    amber.addColorStop(0.82, '#aa5210');
+    amber.addColorStop(1, '#682c06');
     ctx.fillStyle = amber;
-    ctx.strokeStyle = '#361905';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#291304';
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.moveTo(-17, 4);
     ctx.quadraticCurveTo(-19, -11, -3, -14);
@@ -218,14 +290,26 @@ export function paintItemIllustration(ctx, itemId, cx, cy, r) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 250, 215, 0.72)';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    // Crosshatched underside shadow & glossy melted sheen
+    ctx.strokeStyle = 'rgba(62, 24, 4, 0.45)';
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.ellipse(-6, -5, 7, 3.2, -0.35, 0, Math.PI * 2);
+    ctx.moveTo(-9, 9);
+    ctx.lineTo(11, 7);
+    ctx.moveTo(-4, 12);
+    ctx.lineTo(9, 11);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 252, 224, 0.78)';
+    ctx.beginPath();
+    ctx.ellipse(-6, -5.5, 7.2, 3.2, -0.35, 0, Math.PI * 2);
     ctx.fill();
   } else if (itemId === 'tuning-fork') {
     ctx.rotate(0.32);
-    ctx.strokeStyle = '#331609';
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#240f06';
+    ctx.lineWidth = 6.4;
     ctx.beginPath();
     ctx.moveTo(-6.5, -18);
     ctx.lineTo(-6.5, -2);
@@ -235,29 +319,34 @@ export function paintItemIllustration(ctx, itemId, cx, cy, r) {
     ctx.moveTo(0, 6);
     ctx.lineTo(0, 19);
     ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
     const copper = ctx.createLinearGradient(-8, -18, 8, 18);
-    copper.addColorStop(0, '#ffd4a6');
-    copper.addColorStop(0.5, '#d87a46');
-    copper.addColorStop(1, '#8c3f1c');
+    copper.addColorStop(0, '#ffdeb5');
+    copper.addColorStop(0.5, '#d97a42');
+    copper.addColorStop(1, '#843814');
     ctx.strokeStyle = copper;
-    ctx.lineWidth = 3.4;
+    ctx.lineWidth = 3.6;
     ctx.stroke();
-    ctx.strokeStyle = '#ffe999';
+
+    // Acoustic shimmer arcs beside vibrating tines
+    ctx.strokeStyle = '#ffea9e';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(-12, -10, 5, 2.3, 4.0);
+    ctx.arc(-12, -10, 5.2, 2.3, 4.0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(12, -10, 5, -0.8, 0.8);
+    ctx.arc(12, -10, 5.2, -0.8, 0.8);
     ctx.stroke();
   } else if (itemId === 'amber-prism') {
-    const prism = ctx.createLinearGradient(-14, -16, 16, 14);
-    prism.addColorStop(0, '#fff7be');
-    prism.addColorStop(0.45, '#ffba3b');
-    prism.addColorStop(1, '#b85a12');
+    const prism = ctx.createLinearGradient(-15, -17, 16, 14);
+    prism.addColorStop(0, '#fff9c8');
+    prism.addColorStop(0.45, '#ffba38');
+    prism.addColorStop(1, '#b05410');
     ctx.fillStyle = prism;
-    ctx.strokeStyle = '#361e06';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#2c1704';
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.moveTo(0, -18);
     ctx.lineTo(17, 12);
@@ -265,88 +354,116 @@ export function paintItemIllustration(ctx, itemId, cx, cy, r) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 252, 224, 0.85)';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    ctx.strokeStyle = 'rgba(255, 252, 224, 0.88)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(0, -16);
-    ctx.lineTo(-4, 11);
+    ctx.lineTo(-4.5, 11);
     ctx.moveTo(0, -16);
-    ctx.lineTo(6, 11);
+    ctx.lineTo(5.5, 11);
     ctx.stroke();
     ctx.fillStyle = '#c89542';
-    ctx.fillRect(-15, 11, 30, 5);
+    ctx.strokeStyle = '#2c1704';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-15, 11, 30, 5.5, 1.5);
+    ctx.fill();
+    ctx.stroke();
   } else if (itemId === 'divers-ledger') {
-    ctx.rotate(-0.12);
-    ctx.fillStyle = '#284552';
-    ctx.strokeStyle = '#101d24';
-    ctx.lineWidth = 2;
+    ctx.rotate(-0.1);
+    const cover = ctx.createLinearGradient(-16, -15, 16, 15);
+    cover.addColorStop(0, '#305466');
+    cover.addColorStop(1, '#182b36');
+    ctx.fillStyle = cover;
+    ctx.strokeStyle = '#0c151c';
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.roundRect(-16, -15, 32, 30, 3);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#e2b25c';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    // Brass spine and watertight clasp
+    ctx.fillStyle = '#e5b55d';
     ctx.fillRect(-16, -15, 7, 30);
-    ctx.fillRect(10, -4, 8, 8);
-    ctx.strokeStyle = '#ffe599';
+    ctx.fillRect(10, -4.5, 8, 9);
+    ctx.strokeStyle = '#1c1206';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(-16, -15, 7, 30);
+    ctx.strokeRect(10, -4.5, 8, 9);
+
+    // Gilded diver's anchor sigil on front board
+    ctx.strokeStyle = '#ffe9a4';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(1, -8);
-    ctx.lineTo(1, 7);
-    ctx.moveTo(-4, -3);
-    ctx.lineTo(6, -3);
-    ctx.arc(1, 3, 5, 0.2, Math.PI - 0.2);
+    ctx.moveTo(1.5, -8);
+    ctx.lineTo(1.5, 7);
+    ctx.moveTo(-3.5, -3);
+    ctx.lineTo(6.5, -3);
+    ctx.arc(1.5, 3, 5, 0.2, Math.PI - 0.2);
     ctx.stroke();
   }
+
   ctx.restore();
 }
 
-const ITEM_CATALOG = {
+const RELIC_CATALOG = {
   'harbor-key': {
     id: 'harbor-key',
     name: 'Brass Harbor Key',
     shortName: 'Harbor Key',
-    description: 'Tomas Vane’s notched brass dive-key. Cut for the salvage lockbox on Oakhaven Causeway.',
+    lines: ['Brass', 'Harbor Key'],
+    description: 'Tomas Vane’s notched brass key, worn bright where salt-wet thumbs turned it. Cut for his salvage lockbox by the sea-steps.',
   },
   'tide-chart': {
     id: 'tide-chart',
-    name: 'Salt-Stained Chart',
+    name: 'Salt-Stained Tide Chart',
     shortName: 'Tide Chart',
-    description: 'Father’s harbor chart marking three seals: Outer Sluice, D-Minor Bell, and North Shutter Mark III.',
+    lines: ['Salt-Stained', 'Tide Chart'],
+    description: 'Father’s harbor chart inked in sepia along the margin: bleed the outer sluice, heal the foundry bell to D-minor, and set amber glass to Mark III.',
   },
   'rosin-wax': {
     id: 'rosin-wax',
-    name: 'Rosin Wax Cake',
+    name: 'Warm Rosin Wax',
     shortName: 'Rosin Wax',
-    description: 'Warm, pliable pine rosin and beeswax scooped from Orla’s hearth bowl — seals hairline bronze cracks.',
+    lines: ['Warm', 'Rosin Wax'],
+    description: 'Pliable golden pine rosin and beeswax lifted warm from Orla’s hearth basin — binds hairline bronze fissures before they bleed pitch.',
   },
   'tuning-fork': {
     id: 'tuning-fork',
     name: 'Copper Tuning Fork',
     shortName: 'Tuning Fork',
-    description: 'Orla’s resonant copper tuning fork, forged to strike the true D-minor pitch of Oakhaven Harbor.',
+    lines: ['Copper', 'Tuning Fork'],
+    description: 'Orla’s hand-forged copper fork, tuned to the cathedral D-minor pitch of Oakhaven Harbor.',
   },
   'amber-prism': {
     id: 'amber-prism',
     name: 'Amber Signal Prism',
     shortName: 'Amber Prism',
-    description: 'Cut honey-amber Fresnel glass recovered from Tomas’s lockbox. Fits the watch-tower north shutter.',
+    lines: ['Amber', 'Signal Prism'],
+    description: 'Cut honey-amber Fresnel glass rescued from Tomas’s chest. Belongs in the watch-tower’s empty north shutter.',
   },
   'divers-ledger': {
     id: 'divers-ledger',
     name: 'Bell-Diver’s Ledger',
     shortName: 'Iron Ledger',
-    description: 'Waterproof brass-clasped manifest holding the Salvage Guild’s 1894 night-fleet blackout orders.',
+    lines: ['Bell-Diver’s', 'Iron Ledger'],
+    description: 'Watertight brass-clasped manifest holding every Guild seal from the 1894 night-fleet blackout.',
   },
 };
 
-function buildSlotRects() {
+function buildFiveSlotRects() {
   const rects = [];
-  const startX = 258;
-  const y = 712;
-  const w = 148;
-  const h = 70;
+  const startX = 236;
+  const y = 723;
+  const w = 186;
+  const h = 62;
   const gap = 10;
-  for (let i = 0; i < 6; i += 1) {
+  for (let i = 0; i < 5; i += 1) {
     rects.push({ x: startX + i * (w + gap), y, w, h });
   }
   return rects;
@@ -357,17 +474,17 @@ function paintCompassFiligree(ctx, cx, cy) {
   ctx.strokeStyle = 'rgba(204, 168, 102, 0.2)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 13, 0, Math.PI * 2);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(cx, cy - 18);
-  ctx.lineTo(cx + 3.5, cy - 3.5);
-  ctx.lineTo(cx + 18, cy);
-  ctx.lineTo(cx + 3.5, cy + 3.5);
-  ctx.lineTo(cx, cy + 18);
-  ctx.lineTo(cx - 3.5, cy + 3.5);
-  ctx.lineTo(cx - 18, cy);
-  ctx.lineTo(cx - 3.5, cy - 3.5);
+  ctx.moveTo(cx, cy - 17);
+  ctx.lineTo(cx + 3.2, cy - 3.2);
+  ctx.lineTo(cx + 17, cy);
+  ctx.lineTo(cx + 3.2, cy + 3.2);
+  ctx.lineTo(cx, cy + 17);
+  ctx.lineTo(cx - 3.2, cy + 3.2);
+  ctx.lineTo(cx - 17, cy);
+  ctx.lineTo(cx - 3.2, cy - 3.2);
   ctx.closePath();
   ctx.stroke();
   ctx.restore();
@@ -376,10 +493,10 @@ function paintCompassFiligree(ctx, cx, cy) {
 function paintBrassRivet(ctx, x, y) {
   ctx.fillStyle = '#d9ac62';
   ctx.beginPath();
-  ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+  ctx.arc(x, y, 2.4, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#fff0c4';
   ctx.beginPath();
-  ctx.arc(x - 0.7, y - 0.7, 1, 0, Math.PI * 2);
+  ctx.arc(x - 0.7, y - 0.7, 0.9, 0, Math.PI * 2);
   ctx.fill();
 }

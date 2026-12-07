@@ -1,7 +1,7 @@
 // Procedural Web Audio API foley and room-ambience synthesizer for SALT & BRASS.
-// 100% offline, deterministic seeded noise synthesis, zero network requests.
+// 100% offline, deterministic seeded noise synthesis, zero external audio assets.
 
-export function createHarborFoleySynth() {
+export function createHarborAudioSynth() {
   const internal = {
     ctx: null,
     master: null,
@@ -21,7 +21,7 @@ export function createHarborFoleySynth() {
         try {
           internal.ctx.resume()?.catch?.(() => {});
         } catch {
-          // Headless browsers may block autoplay without gesture
+          // Headless contexts may block autoplay prior to user gesture
         }
       }
       if (internal.roomId && !internal.activeBed) {
@@ -49,13 +49,13 @@ export function createHarborFoleySynth() {
       if (internal.ctx) switchAmbienceBed(internal, target);
     },
     playFootstep(surface = 'stone') {
-      playFootstepFoley(api, surface);
+      playSurfaceFootstep(api, surface);
     },
     playBronzeBell(frequency = 293.66, cracked = false) {
-      playBronzeBellHarmonic(api, frequency, cracked);
+      playBronzeBellResonance(api, frequency, cracked);
     },
     playInteractionSfx(kind) {
-      playHarborInteraction(api, kind);
+      playInteractionFoley(api, kind);
     },
     playQuillTick() {
       const s = liveAudio(api);
@@ -78,7 +78,7 @@ export function createHarborFoleySynth() {
   return api;
 }
 
-export function playFootstepFoley(audio, surface = 'stone') {
+export function playSurfaceFootstep(audio, surface = 'stone') {
   const s = liveAudio(audio);
   if (!s) return;
   const t = s.ctx.currentTime;
@@ -100,7 +100,7 @@ export function playFootstepFoley(audio, surface = 'stone') {
   }
 }
 
-export function playBronzeBellHarmonic(audio, frequency = 293.66, cracked = false) {
+export function playBronzeBellResonance(audio, frequency = 293.66, cracked = false) {
   const s = liveAudio(audio);
   if (!s) return;
   const t = s.ctx.currentTime;
@@ -118,13 +118,13 @@ export function playBronzeBellHarmonic(audio, frequency = 293.66, cracked = fals
   }
 }
 
-export function playHarborInteraction(audio, kind) {
+export function playInteractionFoley(audio, kind) {
   if (kind === 'bell-cracked') {
-    playBronzeBellHarmonic(audio, 293.66, true);
+    playBronzeBellResonance(audio, 293.66, true);
     return;
   }
   if (kind === 'bell-true') {
-    playBronzeBellHarmonic(audio, 293.66, false);
+    playBronzeBellResonance(audio, 293.66, false);
     return;
   }
   const s = liveAudio(audio);

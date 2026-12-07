@@ -1,5 +1,5 @@
-// Dynamic NPC memory ledger and story-reactive conversation engine for SALT & BRASS.
-// Tracks every player deed across rooms and weaves exact callbacks into NPC replies and choices.
+// Dynamic NPC memory ledger and literary story-reactive dialogue engine for SALT & BRASS.
+// Tracks every player deed across rooms and weaves vivid callbacks into character speech & choices.
 
 export function createNpcMemoryLedger() {
   return {
@@ -11,12 +11,12 @@ export function createNpcMemoryLedger() {
       {
         id: 'intro-tide',
         title: 'Equinox Low-Tide',
-        text: 'Oakhaven causeway lies bare for one hour. My father Tomas Vane vanished into the Sunken Bell-Chamber seven autumns ago.',
+        text: 'For one hour the sea surrenders Oakhaven’s causeway. Seven autumns ago, my father Tomas Vane vanished into the Sunken Bell-Chamber below.',
       },
       {
         id: 'chart-bearings',
-        title: 'Salt-Stained Tide Chart',
-        text: 'Father inked three restoration marks along the margin: drain the outer sluice, heal the foundry bell to D-minor, and set amber glass to Mark III.',
+        title: 'Father’s Tide Chart',
+        text: 'Three restoration marks inked along the damp margin: bleed the outer sluice, mend the foundry bell to D-minor, and set amber glass to Mark III.',
       },
     ],
   };
@@ -37,24 +37,24 @@ export function hasRecordedDeed(memory, deedId) {
   return memory.deedSet.has(deedId);
 }
 
-export function resolveNpcDialogue(npcId, worldState, memory) {
+export function resolveMemoryReactiveDialogue(npcId, worldState, memory) {
   memory.metNpcs.add(npcId);
   if (npcId === 'corvus') {
-    return buildCorvusDialogue(worldState, memory);
+    return buildCorvusGreeting(worldState, memory);
   }
   if (npcId === 'orla') {
-    return buildOrlaDialogue(worldState, memory);
+    return buildOrlaGreeting(worldState, memory);
   }
   if (npcId === 'corvus-climax') {
-    return buildClimaxDialogue(worldState, memory);
+    return buildClimaxConfrontation(worldState, memory);
   }
   return {
-    entries: [{ speaker: 'MAREN VANE', speakerId: 'maren', mood: 'thoughtful', text: 'Only the salt wind answers back.' }],
+    entries: [{ speaker: 'MAREN VANE', speakerId: 'maren', text: 'Only salt wind and the gull’s thin cry answer back.' }],
     choices: [],
   };
 }
 
-export function resolveNpcTopicReply(npcId, topicId, worldState, memory) {
+export function resolveDialogueTopic(npcId, topicId, worldState, memory) {
   memory.askedTopics.add(`${npcId}:${topicId}`);
 
   if (npcId === 'corvus') {
@@ -65,17 +65,15 @@ export function resolveNpcTopicReply(npcId, topicId, worldState, memory) {
           {
             speaker: 'HARBORMASTER CORVUS',
             speakerId: 'corvus',
-            mood: 'grim',
-            memoryTag: sawNotice ? 'REMEMBERS: READ GUILD DECREE' : 'HARBOR RECORD',
+            memoryTag: sawNotice ? 'RECALLS: READ GUILD DECREE' : '1894 CHARTER',
             text: sawNotice
-              ? 'You read the wax-sealed notice on the arch yourself, Maren. The Salvage Guild paid three winters of coal to keep that harbor bell split down its throat.'
-              : 'Look at the brass-pinned notice by the foundry arch when you doubt me — the Salvage Guild barred anyone from mending the fog-bell.',
+              ? 'You read their fine hand on the stone yourself, Maren. Three winters of cheap coal bought every signature on that wax — all to keep the fog-bell mute.'
+              : 'Read the red-waxed parchment nailed beside the foundry arch. The Salvage Guild outlawed mending the bell the same week your father vanished.',
           },
           {
             speaker: 'MAREN VANE',
             speakerId: 'maren',
-            mood: 'determined',
-            text: 'No fog-bell means ships miss the outer shoal in autumn mist — and the Guild claims every timber that breaks on the causeway.',
+            text: 'A silent bell turns autumn fog into a butcher’s bill — and every hull that splits on Oakhaven shoal pays the Guild in timber and bronze.',
           },
         ],
         choices: buildCorvusChoices(worldState, memory),
@@ -89,17 +87,15 @@ export function resolveNpcTopicReply(npcId, topicId, worldState, memory) {
           {
             speaker: 'HARBORMASTER CORVUS',
             speakerId: 'corvus',
-            mood: 'somber',
-            memoryTag: openedBox ? 'REMEMBERS: OPENED LOCKBOX' : '1894 EQUINOX',
+            memoryTag: openedBox ? 'RECALLS: OPENED LOCKBOX' : 'TOMAS VANE',
             text: openedBox
-              ? 'Seeing you pull that amber signal prism from Tomas’s lockbox brought the whole night back. He carried the true shipping ledger down in the brass diving-bell.'
-              : 'Tomas Vane dove beneath these cobbles with a notched harbor key and a leather ledger. Check his salvage lockbox by the sea-steps if you kept his key.',
+              ? 'Watching you lift that honey-amber prism out of Tomas’s chest brought back the smell of storm-lamp oil. He took the true manifest down in the brass bell.'
+              : 'Tomas Vane walked down those sea-steps with a notched brass key and a leather-bound manifest. Try his salvage lockbox by the quay if you still wear his key.',
           },
           {
             speaker: 'HARBORMASTER CORVUS',
             speakerId: 'corvus',
-            mood: 'warm',
-            text: 'He told me: if the outer sluice drains, the bell rings true, and the amber shutter turns to Mark III, the sunken sea-steps will yield his vault.',
+            text: 'Three oaths open his vault, he swore: drain the outer sluice, let the great bell sing D-minor, and aim amber glass onto Mark III.',
           },
         ],
         choices: buildCorvusChoices(worldState, memory),
@@ -114,13 +110,12 @@ export function resolveNpcTopicReply(npcId, topicId, worldState, memory) {
           {
             speaker: 'HARBORMASTER CORVUS',
             speakerId: 'corvus',
-            mood: drained ? 'impressed' : 'cautious',
-            memoryTag: rung ? 'REMEMBERS: BELL RANG TRUE' : drained ? 'REMEMBERS: FREED SLUICE GATE' : 'TIDE MECHANISM',
+            memoryTag: rung ? 'RECALLS: BELL RANG TRUE' : drained ? 'RECALLS: FREED OUTER SLUICE' : 'HARBOR SLUICE',
             text: rung
-              ? 'By every lantern on the coast, I heard that D-minor chord shake the pier timbers! Orla always said only a Vane had the ear for it.'
+              ? 'Mercy above, that D-minor chord rattled the salt right off my lantern glass! Orla swore only a Vane could coax honest bronze out of that vault.'
               : drained
-                ? 'Since you wrestled the tide-gate wheel free, the culvert below us is roaring air straight into Orla’s casting hearth. Her rosin wax will be warm by now.'
-                : 'The outer tide-gate wheel on the west bollard feeds air beneath the foundry floor. Free it first, or Orla’s hearth won’t melt a fingernail of rosin.',
+                ? 'Since you wrestled the west tide-wheel free, wind is howling under the quay straight into Orla’s casting fire. Her rosin basin will be soft as honey.'
+                : 'That rusted tide-wheel on the west bollard feeds the foundry’s draft tunnel. Bleed it first, or Orla’s fire won’t melt a thimble of rosin.',
           },
         ],
         choices: buildCorvusChoices(worldState, memory),
@@ -137,20 +132,19 @@ export function resolveNpcTopicReply(npcId, topicId, worldState, memory) {
           {
             speaker: 'TUNER ORLA',
             speakerId: 'orla',
-            mood: 'warm',
-            memoryTag: drained ? 'REMEMBERS: SLUICE DRAFT DOUBLED' : 'FOUNDRY CRAFT',
+            memoryTag: drained ? 'RECALLS: SLUICE DRAFT DOUBLED' : 'FOUNDRY CRAFT',
             text: sealed
-              ? 'You sealed the fissure cleanly with warm rosin tallow. Take my copper tuning fork and strike the great bell — listen for D-minor to wake the sea-steps.'
+              ? 'Clean hand with the rosin tallow — the fissure cooled flush as river ice. Take my copper fork and wake the bell before the tide turns.'
               : drained
-                ? 'Since you opened Corvus’s outer sluice, the casting furnace is hot enough to soften the rosin wax in the brass basin. Take my copper fork too — you’ll need both.'
-                : 'Take my copper tuning fork, Maren — your father forged its tines. Still, don’t strike the bell until we soften the rosin wax and cure that hairline seam.',
+                ? 'With Corvus’s sluice bleeding air beneath us, the rosin bowl is soft enough to work. Take my copper fork too — Tomas himself tempered its tines.'
+                : 'Take my copper fork, Maren — your father forged it for true D-minor. Just cure that hairline crack with warm rosin before you strike a note.',
           },
         ],
         grantItem: 'tuning-fork',
         grantDeed: {
           id: 'earned_tuning_fork',
-          title: "Orla's Copper Tuning Fork",
-          text: 'Tuner Orla entrusted me with her resonant copper fork, tuned to the D-minor chime of Oakhaven Harbor.',
+          title: 'Orla’s Copper Tuning Fork',
+          text: 'Tuner Orla placed her resonant copper fork in my hand — forged by Tomas Vane for Oakhaven’s D-minor harbor pitch.',
         },
         choices: buildOrlaChoices({ ...worldState, inventory: [...worldState.inventory, 'tuning-fork'] }, memory),
       };
@@ -163,11 +157,10 @@ export function resolveNpcTopicReply(npcId, topicId, worldState, memory) {
           {
             speaker: 'TUNER ORLA',
             speakerId: 'orla',
-            mood: 'focused',
-            memoryTag: testedPipes ? 'REMEMBERS: TESTED CHIME PIPES' : 'ACOUSTIC HARMONICS',
+            memoryTag: testedPipes ? 'RECALLS: TESTED CHIME PIPES' : 'HARMONIC PITCH',
             text: testedPipes
-              ? 'You already rang the three bronze chime-pipes on the north wall, didn’t you? Then you heard how the third vent sings pure D-minor without rattling the arches.'
-              : 'Test the three bronze chime-pipes along the back brickwork. Low tide answers only to the third vent — D-minor — the pitch Tomas stamped into his chart.',
+              ? 'You already sounded the three bronze pipes along the north wall, didn’t you? Then you felt the third vent hum D-minor right in your ribs.'
+              : 'Try the three bronze chime-pipes against the brickwork. Oakhaven’s sunken latches ignore customs calls — only Vent III, D-minor, wakes the stone.',
           },
         ],
         choices: buildOrlaChoices(worldState, memory),
@@ -181,11 +174,10 @@ export function resolveNpcTopicReply(npcId, topicId, worldState, memory) {
           {
             speaker: 'TUNER ORLA',
             speakerId: 'orla',
-            mood: 'thoughtful',
-            memoryTag: hasPrism ? 'REMEMBERS: AMBER PRISM RECOVERED' : 'LANTERN LOFT',
+            memoryTag: hasPrism ? 'RECALLS: AMBER PRISM FOUND' : 'WATCH-TOWER',
             text: hasPrism
-              ? 'With Tomas’s amber signal prism in hand, climb the iron spiral stair to the Fresnel loft. Set the brass bearing wheel to Mark III once the prism locks home.'
-              : 'The spiral iron stair leads up to the watch-tower Fresnel lens, though its north shutter stands empty since the Guild pried out Tomas’s amber prism.',
+              ? 'That cut amber wedge in your satchel belongs in the Fresnel cage upstairs. Climb the iron stair and turn the brass telegraph to Mark III.'
+              : 'The iron spiral stair climbs straight to the Fresnel lantern loft, though its north shutter gapes hollow since the Guild pried out Tomas’s amber glass.',
           },
         ],
         choices: buildOrlaChoices(worldState, memory),
@@ -196,7 +188,7 @@ export function resolveNpcTopicReply(npcId, topicId, worldState, memory) {
   return { entries: [], choices: [] };
 }
 
-function buildCorvusDialogue(worldState, memory) {
+function buildCorvusGreeting(worldState, memory) {
   const sawNotice = hasRecordedDeed(memory, 'read_harbor_decree');
   const drained = hasRecordedDeed(memory, 'freed_sluice_gate');
   const openedBox = hasRecordedDeed(memory, 'opened_salvage_box');
@@ -207,50 +199,41 @@ function buildCorvusDialogue(worldState, memory) {
   let memoryTag;
 
   if (drained && rung && aligned) {
-    memoryTag = 'REMEMBERS: ALL THREE SEALS BROKEN';
-    line = 'The sluice is drained, the foundry bell shook the quay, and amber light is stabbing straight into the sea-steps. Lead the way down, Maren — I’ll stand witness.';
+    memoryTag = 'RECALLS: ALL THREE SEALS BROKEN';
+    line = 'The culvert’s dry, bronze shook the cobbles, and amber light is stabbing straight down the sea-steps. Go first, Maren — I’ll carry witness behind you.';
   } else if (sawNotice && openedBox) {
-    memoryTag = 'REMEMBERS: DECREE & LOCKBOX';
-    line = 'You read the Guild’s storm-decree and unlocked Tomas’s salvage box without waking a gull, Maren. Now step through the foundry arch before the flood-tide turns.';
+    memoryTag = 'RECALLS: DECREE & LOCKBOX';
+    line = 'You read the Guild’s black wax and lifted Tomas’s amber prism without waking a gull. Step inside Orla’s foundry before the flood-tide swallows our hour.';
   } else if (sawNotice) {
-    memoryTag = 'REMEMBERS: READ HARBOR DECREE';
-    line = 'Saw you studying the Guild’s harbor decree without waking the bell, Maren. If you mean to chase Tomas’s ledger below the shoal, bleed the outer sluice first — Orla’s hearth hasn’t drawn breath since dusk.';
+    memoryTag = 'RECALLS: READ GUILD DECREE';
+    line = 'I watched you peel the Guild’s red wax off that decree board, Maren. Seven winters they paid to keep the fog-bell split — bleed the outer sluice if you mean to wake Orla’s fire.';
   } else if (drained) {
-    memoryTag = 'REMEMBERS: FREED SLUICE GATE';
-    line = 'Bold work on that rusted tide-wheel, Maren. You’ve dropped the harbor culvert two feet — Orla’s furnace inside the foundry will finally roar hot enough to melt rosin.';
+    memoryTag = 'RECALLS: FREED OUTER SLUICE';
+    line = 'Strong wrists on that salt-seized wheel, Maren. You dropped the culvert two feet — Orla’s hearth beyond the arch will be roaring bright enough to melt rosin.';
   } else if (openedBox) {
-    memoryTag = 'REMEMBERS: OPENED LOCKBOX';
-    line = 'So Tomas’s brass harbor key still turns his salvage chest! Guard that amber prism well — the watch-tower Fresnel loft has waited seven years for its match.';
+    memoryTag = 'RECALLS: OPENED LOCKBOX';
+    line = 'So Tomas’s brass harbor key still remembers its own chest! Keep that honey-amber prism dry — the watch-tower shutter has waited seven autumns for it.';
   } else {
     memoryTag = 'HARBORMASTER · OAKHAVEN';
-    line = 'Seven autumns gone, and you still walk the wet stones like Tomas Vane. Low tide gives us an hour, Maren — inspect the causeway before the sea reclaims the steps.';
+    line = 'Seven autumns gone, and you still walk wet granite like Tomas Vane. Low tide lends us one hour, Maren — read the quay before the sea takes it back.';
   }
 
   return {
-    entries: [
-      {
-        speaker: 'HARBORMASTER CORVUS',
-        speakerId: 'corvus',
-        mood: aligned ? 'impressed' : 'warm',
-        memoryTag,
-        text: line,
-      },
-    ],
+    entries: [{ speaker: 'HARBORMASTER CORVUS', speakerId: 'corvus', memoryTag, text: line }],
     choices: buildCorvusChoices(worldState, memory),
   };
 }
 
 function buildCorvusChoices(worldState, memory) {
-  const choices = [
-    { id: 'guild-decree', label: hasRecordedDeed(memory, 'read_harbor_decree') ? 'Press him on the Guild storm-decree' : 'Ask why the harbor bell sits silent' },
-    { id: 'father-dive', label: hasRecordedDeed(memory, 'opened_salvage_box') ? 'Show him the recovered amber prism' : 'Ask about Tomas Vane’s final dive' },
-    { id: 'sluice-and-foundry', label: hasRecordedDeed(memory, 'freed_sluice_gate') ? 'Mention the drained outer sluice' : 'Ask how to wake Orla’s foundry hearth' },
-    { id: 'close', label: 'Step back to the causeway' },
+  return [
+    { id: 'guild-decree', label: hasRecordedDeed(memory, 'read_harbor_decree') ? 'Press him on the Guild storm-decree' : 'Ask why Oakhaven’s fog-bell stays mute' },
+    { id: 'father-dive', label: hasRecordedDeed(memory, 'opened_salvage_box') ? 'Show him Tomas’s amber signal prism' : 'Ask about Tomas Vane’s final dive' },
+    { id: 'sluice-and-foundry', label: hasRecordedDeed(memory, 'freed_sluice_gate') ? 'Mention the drained tide-sluice' : 'Ask how to wake Orla’s furnace hearth' },
+    { id: 'close', label: 'Step back onto the causeway' },
   ];
-  return choices;
 }
 
-function buildOrlaDialogue(worldState, memory) {
+function buildOrlaGreeting(worldState, memory) {
   const drained = hasRecordedDeed(memory, 'freed_sluice_gate');
   const sealed = hasRecordedDeed(memory, 'sealed_bell_seam');
   const rung = hasRecordedDeed(memory, 'rang_true_bell');
@@ -260,32 +243,24 @@ function buildOrlaDialogue(worldState, memory) {
   let memoryTag;
 
   if (rung) {
-    memoryTag = 'REMEMBERS: BELL RANG IN D-MINOR';
-    line = 'Listen to the brickwork still humming, Maren! That pure D-minor overtone just echoed clear down into the flooded vault. Climb the spiral stair to align the Fresnel lamp.';
+    memoryTag = 'RECALLS: BELL RANG IN D-MINOR';
+    line = 'Hear the mortar still singing, Maren? That true D-minor chord dropped straight into the sunken sea-steps. Climb the iron stair and give the lens its amber eye.';
   } else if (sealed) {
-    memoryTag = 'REMEMBERS: SEALED HAIRLINE SEAM';
-    line = 'Fine steadiness with the hot rosin wax — the fissure cooled flush with the bronze. Strike the bell with my copper tuning fork and let Oakhaven hear its voice again.';
+    memoryTag = 'RECALLS: SEALED BELL FISSURE';
+    line = 'Steady work with the warm rosin — the seam cooled flush as blown glass. Strike the bronze with my copper fork and let Oakhaven hear an honest note.';
   } else if (drained) {
-    memoryTag = 'REMEMBERS: FREED OUTER SLUICE';
-    line = 'Corvus sent word you bled the outer sluice — my furnace draft doubled at once! Press warm rosin wax into the bell’s hairline fissure before striking the pitch.';
+    memoryTag = 'RECALLS: FREED OUTER SLUICE';
+    line = 'The flue roared the moment you threw Corvus’s sea-wheel — first honest draft since autumn! Press warm rosin into the bell’s crack before bronze forgets its pitch.';
   } else if (sawNotice) {
-    memoryTag = 'REMEMBERS: SAW GUILD NOTICE';
-    line = 'You saw the Guild’s wax-sealed decree outside, didn’t you? They ordered this bell left split. Free the tide-gate wheel on the pier so my hearth burns hot enough to mend it.';
+    memoryTag = 'RECALLS: READ GUILD DECREE';
+    line = 'Saw the Guild’s crimson seal outside, did you? They paid to leave this bell crippled. Bleed the pier’s tide-wheel so my hearth burns hot enough to melt rosin.';
   } else {
-    memoryTag = 'FOUNDRY TUNER · OAKHAVEN';
-    line = 'Maren Vane — standing beneath your father’s bronze bell at last. My casting hearth is too starved of air to melt rosin wax while the pier’s outer sluice stays shut.';
+    memoryTag = 'BELL-TUNER · OAKHAVEN';
+    line = 'Maren Vane — standing beneath your father’s bronze bell at last. My hearth is starved of wind while the pier’s outer tide-wheel stays rusted shut.';
   }
 
   return {
-    entries: [
-      {
-        speaker: 'TUNER ORLA',
-        speakerId: 'orla',
-        mood: rung ? 'joyful' : 'focused',
-        memoryTag,
-        text: line,
-      },
-    ],
+    entries: [{ speaker: 'TUNER ORLA', speakerId: 'orla', memoryTag, text: line }],
     choices: buildOrlaChoices(worldState, memory),
   };
 }
@@ -297,34 +272,33 @@ function buildOrlaChoices(worldState, memory) {
     choices.push({ id: 'ask-tuning-fork', label: 'Ask to borrow her copper tuning fork' });
   }
   choices.push(
-    { id: 'ask-bell-pitch', label: 'Ask which pitch wakes the tidal vault' },
-    { id: 'ask-watchtower', label: 'Ask about the Watch-Tower Lantern Room' },
+    { id: 'ask-bell-pitch', label: 'Ask which pitch answers the tidal vault' },
+    { id: 'ask-watchtower', label: 'Ask about the Watch-Tower Lantern Loft' },
     { id: 'close', label: 'Return to the foundry floor' },
   );
   return choices;
 }
 
-function buildClimaxDialogue(worldState, memory) {
+function buildClimaxConfrontation(worldState, memory) {
   const readLog = hasRecordedDeed(memory, 'read_fathers_log');
   const sawDecree = hasRecordedDeed(memory, 'read_harbor_decree');
 
   const recallLine = readLog && sawDecree
-    ? 'You read the Guild’s storm-decree, drained the sluice, mended Orla’s bell, and uncovered Tomas’s watch-tower log — nothing in Oakhaven is hidden from you now.'
-    : 'You drained the sluice, healed the bronze bell, and aimed the amber prism down to this vault. Tomas’s iron ledger rests dry beside his diving-bell.';
+    ? 'You read the Guild’s decree, healed your father’s bell, and brought his iron log up dry.'
+    : 'You drained the sluice, healed the bronze bell, and aimed amber light straight into your father’s vault.';
 
   return {
     entries: [
       {
         speaker: 'HARBORMASTER CORVUS',
         speakerId: 'corvus',
-        mood: 'somber',
-        memoryTag: 'REMEMBERS: YOUR FULL JOURNEY',
-        text: `${recallLine} The night-fleet waits beyond the shoal — how shall we answer them, Maren?`,
+        memoryTag: readLog && sawDecree ? 'RECALLS: DECREE · BELL · TOMAS’S LOG' : 'RECALLS: ALL THREE HARBOR SEALS',
+        text: `${recallLine} The night-fleet waits beyond the reef — will Oakhaven wake in flame or silence?`,
       },
     ],
     choices: [
-      { id: 'ending-beacon', label: '1. Publish the ledger & ring the harbor bell wide' },
-      { id: 'ending-quiet', label: '2. Seal the ledger & guide the fleet in silence' },
+      { id: 'ending-beacon', label: 'I. Unseal the Ledger & Ring Oakhaven Wide' },
+      { id: 'ending-quiet', label: 'II. Lock the Ledger & Guide the Fleet Quietly' },
     ],
   };
 }
